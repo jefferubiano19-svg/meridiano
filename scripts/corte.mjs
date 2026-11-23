@@ -1757,11 +1757,6 @@ async function repair() {
   console.log(JSON.stringify(coverage, null, 2));
 }
 
-/**
- * Cierre (CORTE=cierre, cierre.yml cada hora): para los partidos con marca de valor que empiezan entre 10 y 130 min,
- * lee la tabla 1X2 de las casas y la guarda en data/cierres.json (último dato antes del inicio). No toca ningún otro
- * archivo ni el candado de los cortes. Con esto la revisión mide si las marcas le ganan al precio de cierre (CLV).
- */
 /** Lectura de cuotas de un partido del cierre: 1X2 y, si tiene selección doble, doble oportunidad y empate no válido. */
 function cierreJob(mark, withDoubles) {
   return {
@@ -1796,6 +1791,11 @@ async function notifyHour(fresh, lost, started) {
   }
 }
 
+/**
+ * Cierre (CORTE=cierre, cierre.yml cada hora): para los partidos con marca de valor que empiezan entre 10 y 130 min,
+ * lee la tabla 1X2 de las casas y la guarda en data/cierres.json (último dato antes del inicio). No toca ningún otro
+ * archivo ni el candado de los cortes. Con esto la revisión mide si las marcas le ganan al precio de cierre (CLV).
+ */
 async function cierre() {
   const started = bogotaStamp();
   const now = Date.now();
