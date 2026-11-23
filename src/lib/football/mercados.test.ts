@@ -4,6 +4,7 @@ import {
   COLOMBIAN_HOUSE,
   expectedValue,
   fairOdds,
+  isColombian,
   medianConsensus,
   medians,
   minOdds,
@@ -163,5 +164,13 @@ describe("casas colombianas", () => {
   it("solo las 5 casas, sin importar mayúsculas ni espacios alrededor", () => {
     for (const house of ["Wplay.co", "Betano.co", "Stake.latam", "Bwin.co", "BetPlay", " betplay "]) assert.ok(COLOMBIAN_HOUSE.test(house.trim()), house);
     for (const house of ["bet365.us", "Luckia.co", "Betano.com", "wplay"]) assert.equal(COLOMBIAN_HOUSE.test(house), false, house);
+  });
+  it("una fila de casa: por su nombre leído (book) o guardado (house)", () => {
+    assert.equal(isColombian({ book: " Wplay.co " }), true);
+    assert.equal(isColombian({ house: "BetPlay" }), true);
+    assert.equal(isColombian({ book: "bet365.us", house: "Wplay.co" }), false);
+    assert.equal(isColombian({ house: "bet365.us" }), false);
+    assert.equal(isColombian({}), false);
+    assert.equal(isColombian(null), false);
   });
 });

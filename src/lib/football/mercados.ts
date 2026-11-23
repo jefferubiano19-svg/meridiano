@@ -15,6 +15,11 @@ export const MIN_EV = 0.03;
 /** Las 5 casas colombianas que se leen (nombre como lo escribe Flashscore). */
 export const COLOMBIAN_HOUSE = /^(wplay\.co|betano\.co|stake\.latam|bwin\.co|betplay)$/i;
 
+/** ¿La fila es de una casa colombiana? Por el nombre leído (`book`, lector del corte) o guardado (`house`, archivos). */
+export function isColombian(row: { book?: unknown; house?: unknown } | null | undefined): boolean {
+  return COLOMBIAN_HOUSE.test(String(row?.book ?? row?.house ?? "").trim());
+}
+
 export type Outcome = 0 | 1 | 2;
 export type Selection =
   | { market: "1x2"; outcomeIndex: Outcome }
