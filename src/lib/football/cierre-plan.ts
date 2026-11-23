@@ -198,6 +198,12 @@ export function recordReadings<V, C>(
   return { vigentes: outVigentes, cierres: outCierres, saved, refreshed };
 }
 
+/** Relecturas de la vuelta (cierres.json → lastRun.retried, retriedOk). */
+export function retryCounts(read: Reading[]) {
+  const retried = read.filter((row) => row.retried);
+  return { retried: retried.length, retriedOk: retried.filter(goodRead).length };
+}
+
 /** Registro de cada lectura de la vuelta (cierres.json → lastRun.rows), para revisar fallas sin los logs. */
 export function runRows(read: Reading[]) {
   return read.map((row) => ({

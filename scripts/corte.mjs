@@ -6,8 +6,25 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 // La matemática del dinero vive en un solo lugar (src/lib/football/mercados.ts); el corte corre con register-ts.
-import { COLOMBIAN_HOUSE, minOdds, pickMinOdds, stillValuable } from "../src/lib/football/mercados.ts";
+import { isColombian, pickMinOdds } from "../src/lib/football/mercados.ts";
 import { keepClosings, mergeClosings } from "../src/lib/football/cierres.ts";
+// Las decisiones del cierre de cada hora (qué leer, qué guardar, qué registrar y qué avisar) son funciones puras con pruebas.
+import {
+  closingTargets,
+  doubleMatchIds,
+  goodRead,
+  hourValue,
+  keepRecent,
+  mergeRetry,
+  missingClosings,
+  pickKey,
+  PREMATCH_MS,
+  recordReadings,
+  refreshTargets,
+  retryCounts,
+  runRows,
+  scanTargets,
+} from "../src/lib/football/cierre-plan.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const GAP_MS = 3000;
@@ -24,10 +41,6 @@ const CUT_MODE = ["mediodia", "tarde"].includes(process.env.CORTE) ? process.env
 const ODDS_CAP = 450;
 /** Las cuotas del consenso no pueden comerse más de este tiempo del corte. */
 const ODDS_BUDGET_MS = 90 * 60 * 1000;
-/** Una cuota solo cuenta si se lee al menos este tiempo antes del inicio. */
-const PREMATCH_MS = 10 * 60 * 1000;
-/** Horas hacia adelante de la búsqueda de valor de cada hora (cierre). */
-const SCAN_HOURS = 6;
 /** Tablas de posiciones que lee el corte de la noche: competición de la agenda → página de la liga en Flashscore. */
 const STANDINGS_PAGES = [
   ["GERMANY: Bundesliga", "alemania/bundesliga"],
@@ -633,9 +646,6 @@ function readPicks() {
   ];
 }
 
-/** Clave de una selección: partido y resultado (1X2) o partido, mercado y resultado (doble oportunidad, empate no válido). */
-const pickKey = (pick) => (pick.market && pick.market !== "1x2" ? `${pick.matchId}|${pick.market}|${pick.outcomeIndex}` : `${pick.matchId}|${pick.outcomeIndex}`);
-
 /** Texto de la selección para los correos. */
 function pickSide(pick) {
   return pick.market === "dc"
@@ -744,8 +754,7 @@ async function notifyLost(lost) {
  * Las 5 casas colombianas que usa Meridiano. Flashscore a veces muestra otras según el país desde donde se consulta
  * (los servidores de GitHub están en EE. UU.: aparecía bet365.us). Cualquier otra casa se descarta al leer.
  */
-const HOUSES = COLOMBIAN_HOUSE;
-const colombian = (book) => HOUSES.test(String(book?.book ?? book?.house ?? "").trim());
+const colombian = isColombian;
 
 function storeOdds(results, started) {
   const file = readJsonOptional("combo-odds.json", { matches: [] });
@@ -1753,6 +1762,40 @@ async function repair() {
  * lee la tabla 1X2 de las casas y la guarda en data/cierres.json (último dato antes del inicio). No toca ningún otro
  * archivo ni el candado de los cortes. Con esto la revisión mide si las marcas le ganan al precio de cierre (CLV).
  */
+/** Lectura de cuotas de un partido del cierre: 1X2 y, si tiene selección doble, doble oportunidad y empate no válido. */
+function cierreJob(mark, withDoubles) {
+  return {
+    id: mark.matchId,
+    kickoff: mark.kickoff,
+    kind: "cuotas",
+    url: `https://www.flashscore.co/partido/${mark.matchId}/`,
+    read: async (page) => {
+      const result = await readOdds(page, ONLY_1X2);
+      if (result.viaApi) return { ...result, books: [...result.books, ...(withDoubles ? result.doubles ?? [] : [])] };
+      if (!withDoubles || result.noOddsTab) return result;
+      return { ...result, books: [...(result.books ?? []), ...(await readDoubleMarkets(page))] };
+    },
+  };
+}
+
+/** Correos del cierre: selecciones nuevas y «ya no tiene valor». Si uno falla, queda en el log y el cierre sigue. */
+async function notifyHour(fresh, lost, started) {
+  if (fresh.length) {
+    try {
+      await notifyPicks(fresh, `búsqueda de cada hora, leídas a las ${started.slice(11, 16)}`);
+    } catch (error) {
+      console.log(`cierre: el aviso de selecciones nuevas falló: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+  if (lost.length) {
+    try {
+      await notifyLost(lost);
+    } catch (error) {
+      console.log(`cierre: el aviso «ya no tiene valor» falló: ${error instanceof Error ? error.message : error}`);
+    }
+  }
+}
+
 async function cierre() {
   const started = bogotaStamp();
   const now = Date.now();
@@ -1765,117 +1808,43 @@ async function cierre() {
   const kRows = readJsonOptional("valor-k.json", { picks: [] }).picks ?? [];
   const measured = new Set([...(registry.marks ?? []), ...picks, ...kRows].map((mark) => mark.matchId));
   file.byMatch = keepClosings(file.byMatch ?? {}, measured, now);
-  const targets = [
-    ...new Map(
-      [...(registry.marks ?? []), ...picks, ...kRows]
-        .filter((mark) => ["1x2", "dc", "dnb"].includes(mark.market ?? "1x2"))
-        .filter((mark) => {
-          const left = Date.parse(mark.kickoff) - now;
-          return left > PREMATCH_MS && left <= 130 * 60 * 1000;
-        })
-        .map((mark) => [mark.matchId, mark]),
-    ).values(),
-  ];
-  // Cuota vigente: las selecciones de «Valor del día» que empiezan entre 130 min y 24 h se releen cada hora
-  // (data/vigentes.json) para que la página diga si siguen con valor y a qué cuota. Las 15 más próximas.
+  // Qué se lee (cierre-plan.ts): cierre (10–130 min), cuota vigente (130 min–24 h) y búsqueda de valor (130 min–6 h).
+  // El cierre cubre marcas, selecciones y la regla K, en ese orden.
+  const targets = closingTargets(registry.marks ?? [], [...picks, ...kRows], now);
   const closingIds = new Set(targets.map((mark) => mark.matchId));
-  const refresh = [
-    ...new Map(
-      picks
-        .filter((pick) => !closingIds.has(pick.matchId))
-        .filter((pick) => {
-          const left = Date.parse(pick.kickoff) - now;
-          return left > 130 * 60 * 1000 && left <= 24 * 3600 * 1000;
-        })
-        .sort((a, b) => a.kickoff.localeCompare(b.kickoff))
-        .map((pick) => [pick.matchId, pick]),
-    ).values(),
-  ].slice(0, 15);
-  // Búsqueda de valor de cada hora: partidos con 3+ casas colombianas en el corte que empiezan entre 130 min y 6 h y
-  // que no se leen ya arriba. Primero los que llevan más tiempo sin leerse (vigentes.json), luego los más próximos.
-  // Hasta 25. Las selecciones que aparezcan se registran (valor-hora.json) y se avisan por correo: la cuota del corte
-  // tiene hasta 15 h y para entonces muchas ya perdieron el valor.
+  const refresh = refreshTargets(picks, closingIds, now);
   const previous = readJsonOptional("vigentes.json", { byMatch: {} }).byMatch ?? {};
   const agendaRows = readJsonOptional("agenda.json", { matches: [] }).matches ?? [];
   const rowById = new Map(agendaRows.map((row) => [row[0], row]));
   const busy = new Set([...closingIds, ...refresh.map((pick) => pick.matchId)]);
-  const housesOf = (item) =>
-    (item.markets?.["1X2"] ?? []).filter(colombian).filter((book) => Array.isArray(book.cells) && book.cells.length >= 3 && !book.cells.some((cell) => cell.withdrawn)).length;
-  const scan = (readJsonOptional("combo-odds.json", { matches: [] }).matches ?? [])
-    .filter((item) => !busy.has(item.id) && housesOf(item) >= 3)
-    .map((item) => rowById.get(item.id))
-    .filter((row) => row && row[5] === "por-jugar")
-    .filter((row) => {
-      const left = Date.parse(row[1]) - now;
-      return left > 130 * 60 * 1000 && left <= SCAN_HOURS * 3600 * 1000;
-    })
-    .sort((a, b) => String(previous[a[0]]?.readAt ?? "").localeCompare(String(previous[b[0]]?.readAt ?? "")) || a[1].localeCompare(b[1]))
-    .slice(0, 25)
-    .map((row) => ({ matchId: row[0], kickoff: row[1] }));
+  const scan = scanTargets(readJsonOptional("combo-odds.json", { matches: [] }).matches ?? [], rowById, previous, busy, now);
   console.log(
     `cierre: ${targets.length} partidos por empezar en 10-130 min; ${refresh.length} selecciones para cuota vigente; ${scan.length} partidos en la búsqueda de valor.`,
   );
   if (targets.length === 0 && refresh.length === 0 && scan.length === 0) return;
   // Partidos con selección de doble oportunidad o empate no válido: también esos mercados (para la cuota vigente).
-  const doubleIds = new Set(picks.filter((pick) => pick.market === "dc" || pick.market === "dnb").map((pick) => pick.matchId));
-  const job = (mark) => ({
-    id: mark.matchId,
-    kickoff: mark.kickoff,
-    kind: "cuotas",
-    url: `https://www.flashscore.co/partido/${mark.matchId}/`,
-    read: async (page) => {
-      const result = await readOdds(page, ONLY_1X2);
-      if (result.viaApi) return { ...result, books: [...result.books, ...(doubleIds.has(mark.matchId) ? result.doubles ?? [] : [])] };
-      if (!doubleIds.has(mark.matchId) || result.noOddsTab) return result;
-      return { ...result, books: [...(result.books ?? []), ...(await readDoubleMarkets(page))] };
-    },
-  });
-  const goodRead = (row) => (row?.books ?? []).filter(colombian).filter((book) => book.market === "1x2" && !book.struck).length >= 3;
+  const doubleIds = doubleMatchIds(picks);
+  const job = (mark) => cierreJob(mark, doubleIds.has(mark.matchId));
   const all = [...targets, ...refresh, ...scan];
-  // Tope de 15 min para la vuelta principal (el cierre va primero; la búsqueda, al final, es lo que se recorta).
+  // Tope de 18 min para la vuelta principal (el cierre va primero; la búsqueda, al final, es lo que se recorta).
   const t0 = Date.now();
   // Las lecturas sin 3 casas se repiten una vez al final con el navegador ya caliente (ver browserPages).
   let read = await browserPages(all.map(job), () => Date.now() - t0 > 18 * 60 * 1000, (row) => !goodRead(row));
   // Si el cierre sigue sin 3 casas: hasta 2 intentos más con un navegador nuevo.
   for (let attempt = 1; attempt <= 2; attempt += 1) {
     // Los reintentos son solo para el cierre (la medición); la cuota vigente se vuelve a leer en una hora.
-    const missing = targets.filter((mark) => !goodRead(read.find((row) => row.id === mark.matchId)));
+    const missing = missingClosings(targets, read);
     if (!missing.length) break;
     console.log(`cierre: reintento ${attempt} para ${missing.length} partido(s) sin 3 casas.`);
-    const again = await browserPages(missing.map(job));
-    read = [...read.filter((row) => !missing.some((mark) => mark.matchId === row.id)), ...again];
+    read = mergeRetry(read, missing, await browserPages(missing.map(job)));
   }
   const current = readJsonOptional("vigentes.json", { byMatch: {} });
   current.rule =
     "Última lectura 1X2 (casas colombianas) de cada selección de «Valor del día» que no ha empezado: la escribe cierre.yml cada hora. Solo informa; la medición usa cierres.json.";
-  current.byMatch = Object.fromEntries(Object.entries(current.byMatch ?? {}).filter(([, row]) => Date.parse(row?.kickoff ?? "") >= now - 24 * 3600 * 1000));
-  let saved = 0;
-  let refreshed = 0;
-  for (const row of read) {
-    const books = (row.books ?? [])
-      .filter(colombian)
-      .filter((book) => book.market === "1x2" && Array.isArray(book.odds) && book.odds.length === 3 && !book.struck)
-      .map((book) => ({ house: book.book, odds: book.odds }));
-    if (!books.length) continue;
-    const doubles = (row.books ?? []).filter(colombian).filter((book) => (book.market === "dc" || book.market === "dnb") && !book.struck);
-    current.byMatch[row.id] = {
-      kickoff: row.kickoff,
-      readAt: started,
-      books,
-      ...(doubles.length
-        ? {
-            double: {
-              dc: doubles.filter((book) => book.market === "dc").map((book) => ({ house: book.book, odds: book.odds })),
-              dnb: doubles.filter((book) => book.market === "dnb").map((book) => ({ house: book.book, odds: book.odds })),
-            },
-          }
-        : {}),
-    };
-    refreshed += 1;
-    if (!closingIds.has(row.id)) continue;
-    file.byMatch[row.id] = { kickoff: row.kickoff, readAt: started, books };
-    saved += 1;
-  }
+  const recorded = recordReadings(keepRecent(current.byMatch, now - 24 * 3600 * 1000), file.byMatch, read, closingIds, started);
+  current.byMatch = recorded.vigentes;
+  file.byMatch = recorded.cierres;
+  const { saved, refreshed } = recorded;
   current.updatedAt = started;
   writeJson("vigentes.json", current);
 
@@ -1884,92 +1853,30 @@ async function cierre() {
   let added = 0;
   let lostCount = 0;
   try {
-    const { consensusFromOffers, bestFromOffers, valuePicks, doublePicks } = await import("../src/lib/football/valor.ts");
     const hourFile = readJsonOptional("valor-hora.json", { picks: [] });
     hourFile.rule =
       "Selecciones de «Valor del día» (regla v2) que encontró la búsqueda de cada hora (cierre.yml) en partidos que empiezan entre 130 min y 6 h y que el corte no había registrado. Mismas reglas que valor-registro.json; source = hora. Una fila por partido, mercado y resultado; no se edita.";
     hourFile.picks = Array.isArray(hourFile.picks) ? hourFile.picks : [];
-    const registered = readPicks();
-    const seen = new Set(registered.map(pickKey));
     const avisos = readJsonOptional("avisos.json", { lost: {} });
     avisos.rule = "Selecciones de «Valor del día» ya avisadas por correo como «ya no tiene valor» (una vez cada una). Se borran 3 días después del partido.";
-    avisos.lost = Object.fromEntries(Object.entries(avisos.lost ?? {}).filter(([, item]) => Date.parse(item?.kickoff ?? "") >= now - 3 * 24 * 3600 * 1000));
-    const fresh = [];
-    const lost = [];
-    const short = (house) => String(house).replace(/\.(co|latam|com)$/i, "");
-    for (const row of read) {
-      if (!(Date.parse(row.kickoff) - Date.now() > PREMATCH_MS)) continue;
-      const usable = (row.books ?? []).filter(colombian).filter((book) => !book.struck && Array.isArray(book.odds));
-      const offers = usable.filter((book) => book.market === "1x2" && book.odds.length === 3).map((book) => ({ house: short(book.book), odds: book.odds }));
-      if (offers.length < 3) continue;
-      const probs = consensusFromOffers(offers);
-      const best = bestFromOffers(offers);
-      if (!probs || !best) continue;
-      const dc = usable.filter((book) => book.market === "dc" && book.odds.length === 3).map((book) => ({ house: short(book.book), odds: book.odds }));
-      const dnb = usable.filter((book) => book.market === "dnb" && book.odds.length === 2).map((book) => ({ house: short(book.book), odds: book.odds }));
-      const agendaRow = rowById.get(row.id);
-      // Nuevas: solo fuera de la ventana del cierre.
-      if (agendaRow && !closingIds.has(row.id) && Date.parse(row.kickoff) - now > 130 * 60 * 1000) {
-        const found = [
-          ...valuePicks(probs, best, offers.length).map((pick) => ({ market: "1x2", ...pick })),
-          ...doublePicks(probs, dc, dnb),
-        ];
-        for (const pick of found) {
-          const key = pickKey({ matchId: row.id, market: pick.market, outcomeIndex: pick.outcomeIndex });
-          if (seen.has(key)) continue;
-          seen.add(key);
-          const base = {
-            matchId: row.id,
-            home: agendaRow[3],
-            away: agendaRow[4],
-            competition: agendaRow[2],
-            kickoff: agendaRow[1],
-            ...(pick.market !== "1x2" ? { market: pick.market, pDraw: pick.pDraw } : {}),
-            outcomeIndex: pick.outcomeIndex,
-            prob: pick.prob,
-            house: pick.house,
-            odds: pick.odds,
-            ev: pick.ev,
-          };
-          fresh.push(base);
-          hourFile.picks.push({ ...base, readAt: started, savedAt: started, rule: "v2", source: "hora" });
-        }
-      }
-      // Ya no tiene valor: selecciones v2 registradas de este partido cuya mejor cuota colombiana de ahora quedó por
-      // debajo de la mínima calculada con el consenso de ahora (+3 %). Solo con 3+ casas leídas.
-      for (const pick of registered.filter((item) => item.matchId === row.id && item.rule === "v2")) {
-        const market = pick.market ?? "1x2";
-        if (market !== "1x2" && (market === "dc" ? dc : dnb).length === 0) continue;
-        const key = pickKey(pick);
-        if (avisos.lost[key]) continue;
-        const nowMin = minOdds({ market, outcomeIndex: pick.outcomeIndex }, probs);
-        const pool = market === "1x2" ? offers : market === "dc" ? dc : dnb;
-        const slot = market === "dnb" ? (pick.outcomeIndex === 0 ? 0 : 1) : pick.outcomeIndex;
-        const top = pool.reduce((acc, offer) => (offer.odds[slot] > (acc?.odds ?? 0) ? { house: offer.house, odds: offer.odds[slot] } : acc), null);
-        // Con la mínima redondeada a 2 decimales, como se muestra: 1,14 contra 1,1401 no se avisa (12 nov 2026).
-        if (!top || stillValuable(top.odds, nowMin)) continue;
-        avisos.lost[key] = { kickoff: pick.kickoff, at: started, odds: top.odds, minOdds: Number(nowMin.toFixed(3)) };
-        lost.push({ ...pick, market, readAt: started, nowHouse: top.house, nowOdds: top.odds, nowMin });
-      }
-    }
+    avisos.lost = keepRecent(avisos.lost, now - 3 * 24 * 3600 * 1000);
+    const { fresh, hourRows, lost, lostMarks } = hourValue({
+      read,
+      registered: readPicks(),
+      agenda: rowById,
+      closingIds,
+      lost: avisos.lost,
+      now,
+      readNow: Date.now(),
+      started,
+    });
+    hourFile.picks.push(...hourRows);
+    Object.assign(avisos.lost, lostMarks);
     added = fresh.length;
     lostCount = lost.length;
     writeJson("valor-hora.json", hourFile);
     writeJson("avisos.json", avisos);
-    if (fresh.length) {
-      try {
-        await notifyPicks(fresh, `búsqueda de cada hora, leídas a las ${started.slice(11, 16)}`);
-      } catch (error) {
-        console.log(`cierre: el aviso de selecciones nuevas falló: ${error instanceof Error ? error.message : error}`);
-      }
-    }
-    if (lost.length) {
-      try {
-        await notifyLost(lost);
-      } catch (error) {
-        console.log(`cierre: el aviso «ya no tiene valor» falló: ${error instanceof Error ? error.message : error}`);
-      }
-    }
+    await notifyHour(fresh, lost, started);
   } catch (error) {
     console.log(`cierre: la búsqueda de valor falló: ${error instanceof Error ? error.message : error}`);
   }
@@ -1982,17 +1889,10 @@ async function cierre() {
     refresh: refresh.length,
     refreshed,
     scan: scan.length,
-    retried: read.filter((row) => row.retried).length,
-    retriedOk: read.filter((row) => row.retried && goodRead(row)).length,
+    ...retryCounts(read),
     added,
     lost: lostCount,
-    rows: read.map((row) => ({
-      id: row.id,
-      failed: row.failed ?? null,
-      noOddsTab: Boolean(row.noOddsTab),
-      ...(row.retried ? { retried: true } : {}),
-      books: (row.books ?? []).map((book) => `${book.book}:${book.market}:${(book.odds ?? []).join("/")}${book.struck ? "x" : ""}`),
-    })),
+    rows: runRows(read),
   };
   writeJson("cierres.json", file);
   console.log(`cierre: ${saved} de ${targets.length} cierres guardados; ${refreshed} cuotas vigentes.`);

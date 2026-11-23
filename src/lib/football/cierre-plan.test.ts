@@ -11,6 +11,7 @@ import {
   pickKey,
   recordReadings,
   refreshTargets,
+  retryCounts,
   runRows,
   scanTargets,
 } from "./cierre-plan";
@@ -236,6 +237,13 @@ describe("registro de cada lectura en cierres.json (lastRun)", () => {
       { id: "a", failed: null, noOddsTab: false, books: ["Betano.co:1x2:2/3/4", "Wplay.co:1x2:2/3.1/4x"] },
       { id: "b", failed: "timeout", noOddsTab: true, retried: true, books: [] },
     ]);
+  });
+
+  it("cuántas se releyeron y cuántas de esas quedaron con 3 casas", () => {
+    const three = [read("Betano.co", [2, 3, 4]), read("Wplay.co", [2, 3, 4]), read("bwin.co", [2, 3, 4])];
+    const counts = retryCounts([{ id: "a", books: three }, { id: "b", retried: true, books: three }, { id: "c", retried: true, books: [] }]);
+    assert.deepEqual(counts, { retried: 2, retriedOk: 1 });
+    assert.deepEqual(Object.keys(counts), ["retried", "retriedOk"]);
   });
 });
 
