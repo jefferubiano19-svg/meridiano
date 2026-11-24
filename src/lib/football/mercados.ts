@@ -40,9 +40,14 @@ export function refundProb(selection: Selection, probs: Probs): number {
   return selection.market === "dnb" ? probs[1] : 0;
 }
 
-/** Valor por unidad apostada: probabilidad de ganar × cuota + probabilidad de devolución − 1. */
+/** Valor por unidad apostada con la probabilidad de ganar y la de devolución: prob. × cuota + devolución − 1. */
+export function valueAt(prob: number, odds: number, refund = 0): number {
+  return prob * odds + refund - 1;
+}
+
+/** Valor por unidad apostada de una selección (también sirve para una combinada con valueAt). */
 export function expectedValue(selection: Selection, probs: Probs, odds: number): number {
-  return winProb(selection, probs) * odds + refundProb(selection, probs) - 1;
+  return valueAt(winProb(selection, probs), odds, refundProb(selection, probs));
 }
 
 /** Cuota sin ventaja para nadie (valor 0). */

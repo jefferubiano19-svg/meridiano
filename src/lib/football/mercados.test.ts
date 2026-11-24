@@ -13,6 +13,7 @@ import {
   refundProb,
   settle,
   stillValuable,
+  valueAt,
   winProb,
   type Selection,
 } from "./mercados";
@@ -57,6 +58,11 @@ describe("valor, cuota justa y cuota mínima", () => {
     near(expectedValue(dnbHome, probs, 1.5), 0.05);
     near(fairOdds(dnbHome, probs), 1.4);
     near(minOdds(dnbHome, probs), 1.46);
+  });
+  it("valor con probabilidad y cuota sueltas (una combinada): 8,7 % a 3,15 pierde 72,6 %; con devolución suma", () => {
+    near(valueAt(0.087, 3.15), 0.087 * 3.15 - 1);
+    near(valueAt(0.5, 1.5, 0.3), 0.05);
+    near(valueAt(0.25, 4), 0);
   });
   it("a la cuota mínima el valor es justo +3 %", () => {
     for (const selection of [home, oneX, xTwo, dnbHome, dnbAway]) near(expectedValue(selection, probs, minOdds(selection, probs)), 0.03);
