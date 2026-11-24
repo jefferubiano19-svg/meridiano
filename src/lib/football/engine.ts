@@ -153,16 +153,6 @@ export function rivalScores(published: ThreeWay): { side: "home" | "away"; p: nu
   return { side, p: mass > 0 ? hit / mass : 0 };
 }
 
-export function devig(home: number, draw: number, away: number): ThreeWay | null {
-  if (!(home > 1) || !(draw > 1) || !(away > 1)) return null;
-  const raw = { home: 1 / home, draw: 1 / draw, away: 1 / away };
-  const sum = raw.home + raw.draw + raw.away;
-  const margin = sum - 1;
-  if (sum <= 0 || margin < 0 || margin > 0.15) return null;
-  return { home: raw.home / sum, draw: raw.draw / sum, away: raw.away / sum };
-}
-
-/** Shin. Si no converge, el llamador usa el proporcional. */
 /** Probabilidad de Shin de un resultado con cuota implícita q, suma de implícitas `sum` y fracción de informados z. */
 function shinProb(q: number, z: number, sum: number): number {
   const inner = z * z + (4 * (1 - z) * q * q) / sum;

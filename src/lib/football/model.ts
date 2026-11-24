@@ -1,12 +1,11 @@
 import { AGENDA } from "./agenda";
-import { FIXTURES } from "./fixtures";
 import { nationModel } from "./nations";
 import strengthFile from "../../../data/market-strength.json";
 import { getTeam, teamsInLeague, DATA_FETCHED_AT } from "./teams";
 import contextFile from "../../../data/match-context.json";
 import { findBook, BOOK_FETCHED_AT, type BookQuote } from "./books";
 import { dixonLambda } from "./dixon";
-import { confidenceFrom, devig, scoreboard, shin, valueCall, type Adjustment } from "./engine";
+import { confidenceFrom, scoreboard, shin, valueCall, type Adjustment } from "./engine";
 import { expectedGoals, thinSample, xgRates, type GoalsInput, type Prematch } from "./fixture-goals";
 import type { Fixture, MarketKey, MarketOdds, MarketQuote, MatchAnalysis, Team, ThreeWay } from "./types";
 
@@ -286,7 +285,7 @@ export function analyzeFixture(fixture: Fixture): MatchAnalysis {
   const { provider, quoted } = quotedFrom(book, fixture.market);
   const odds = threeWayQuote(quoted);
   const confidenceBits = confidenceOf(input, odds != null);
-  const marketFair = odds ? shin(...odds) ?? devig(...odds) : null;
+  const marketFair = odds ? shin(...odds) : null;
   const call = valueCall(p1x2, marketFair, confidenceBits.label);
   const reasons = fixtureReasons(fixture, input, {
     corners,
@@ -349,71 +348,7 @@ export function getAnalysis(fixture: Fixture): MatchAnalysis {
   return analysis;
 }
 
-const IMPORTANCE: Record<string, number> = {
-  selecciones: 0,
-  ucl: 1,
-  epl: 2,
-  laliga: 2,
-  seriea: 2,
-  bundesliga: 2,
-  ligue1: 2,
-  colombia: 3,
-  argentina: 3,
-  brasileirao: 3,
-  ligamx: 4,
-  eredivisie: 4,
-  portugal: 4,
-  mls: 4,
-};
-
-export const ANALYSIS_FAILURES: { fixtureId: string; message: string }[] = [];
-
-export function allAnalyses(): { fixture: Fixture; analysis: MatchAnalysis }[] {
-  const ranked = [...FIXTURES].sort(
-    (a, b) => (IMPORTANCE[a.leagueId] ?? 5) - (IMPORTANCE[b.leagueId] ?? 5) || a.kickoff.localeCompare(b.kickoff),
-  );
-  const ready: { fixture: Fixture; analysis: MatchAnalysis }[] = [];
-  for (let index = 0; index < ranked.length; index += 10) {
-    for (const fixture of ranked.slice(index, index + 10)) {
-      try {
-        ready.push({ fixture, analysis: getAnalysis(fixture) });
-      } catch (error) {
-        ANALYSIS_FAILURES.push({
-          fixtureId: fixture.id,
-          message: error instanceof Error ? error.message : "fallo sin mensaje",
-        });
-      }
-    }
-  }
-  return ready;
-}
-
 export function expectedValue(probability: number, decimalOdds: number): number {
   if (decimalOdds <= 1) return -1;
   return probability * decimalOdds - 1;
-}
-
-export function bestOneXTwoValue(analysis: MatchAnalysis): {
-  key: "home" | "draw" | "away";
-  ev: number;
-  odds: number;
-  p: number;
-} | null {
-  const sides = [
-    { key: "home" as const, p: analysis.p1x2.home, odds: analysis.quoted.home },
-    { key: "draw" as const, p: analysis.p1x2.draw, odds: analysis.quoted.draw },
-    { key: "away" as const, p: analysis.p1x2.away, odds: analysis.quoted.away },
-  ].filter((side): side is { key: "home" | "draw" | "away"; p: number; odds: number } =>
-    typeof side.odds === "number",
-  );
-  if (sides.length === 0) return null;
-  return sides
-    .map((side) => ({ ...side, ev: expectedValue(side.p, side.odds) }))
-    .sort((a, b) => b.ev - a.ev)[0];
-}
-
-export function rateLine(team: Team, side: "home" | "away"): string {
-  const split = side === "home" ? team.home : team.away;
-  if (split.gp <= 0) return "sin partidos";
-  return `${(split.gf / split.gp).toFixed(2)} GF / ${(split.ga / split.gp).toFixed(2)} GC · ${split.gp} PJ`;
 }
