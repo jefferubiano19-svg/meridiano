@@ -127,16 +127,19 @@ function bestOf(offers: { house: string; odds: number[] }[], cells: number): { h
   });
 }
 
+/**
+ * Selecciones de empate no válido. La doble oportunidad salió de «Valor del día» el 6 dic 2026: en 59 resueltas no le
+ * ganó al cierre (+1,4 %, rango con cero; desde el arreglo del 13 nov, +2,6 % en 36 con rango con cero). El parámetro
+ * `_dc` se deja mientras se integran los bloques ub-mode que llaman a esta función; no se usa.
+ */
 export function doublePicks(
   probs: number[],
-  dc: { house: string; odds: number[] }[],
+  _dc: { house: string; odds: number[] }[],
   dnb: { house: string; odds: number[] }[],
   minProb = VALUE_MIN_PROB,
 ): DoublePick[] {
   if (probs.length < 3) return [];
   const candidates: { selection: Exclude<Selection, { market: "1x2" }>; offer: { house: string; odds: number } }[] = [];
-  const bestDc = bestOf(dc, 3);
-  if (bestDc) for (const index of [0, 1, 2] as const) candidates.push({ selection: { market: "dc", outcomeIndex: index }, offer: bestDc[index] });
   const bestDnb = bestOf(dnb, 2);
   if (bestDnb) {
     candidates.push({ selection: { market: "dnb", outcomeIndex: 0 }, offer: bestDnb[0] });

@@ -143,6 +143,15 @@ una mediana de 14,7 h del inicio y solo 73 de 187 (39 %) seguían con valor al c
 - `/valor` muestra las selecciones de `valor-hora.json` (`vigentes.ts` → `hourPicks`, `MatchReading.hourPicks`) que
   no salen con la cuota del corte. `review.ts` → `pickRuleV2.bySource` (corte / hora).
 
+**6 dic 2026:** (1) la doble oportunidad sale de «Valor del día» (`doublePicks` solo da empate no válido): en 59
+resueltas no le ganó al cierre (+1,4 %; desde el arreglo del 13 nov +2,6 % en 36, rango con cero); las ya
+registradas se siguen midiendo. (2) `cierres.json` guarda siempre los cierres de partidos con selección o marca
+(`cierres.ts` → `keepClosings`; antes se borraban a los 30 días) y la revisión los junta con
+`data/cierres-historico.json` (183 cierres restaurados del historial de git por `scripts/restaurar-cierres.mjs`):
+la medición pasó de 166 a 351 cierres. (3) Investigación del faltante del 1X2 (25 de 35 esperadas el 2 dic): con las
+cuotas de las 5 casas reconstruidas al momento de cada registro, la hipótesis «una casa atrasada» quedó refutada (las
+de casas en desacuerdo van 22 contra 21,9); no se cambia la regla (sería ajustarla a un subgrupo visto después).
+
 **Mis apuestas** (página `/mis-apuestas`, 11 nov 2026): el usuario anota sus apuestas reales (fecha, partido, mercado,
 selección, casa, cuota, monto, resultado, combinada). Solo en el navegador (`src/lib/store/mis-apuestas.ts`,
 localStorage `meridiano-mis-apuestas`, con try/catch); nada va al repositorio. Separa «siguiendo las reglas» (sola, casa
