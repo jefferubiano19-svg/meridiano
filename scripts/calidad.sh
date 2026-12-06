@@ -49,6 +49,12 @@ tool() {
     git clone -q "https://github.com/unclebob/$name" "$TOOLS/$name"
     git -C "$TOOLS/$name" checkout -q "${PIN[$name]}"
   fi
+  # Versiones fijas del lector de código: tree-sitter-language-pack 1.26 quitó `download` y rompe las herramientas
+  # (falló la compuerta del 6 dic 2026). Se instalan antes del primer uso, que si no instala las más nuevas.
+  if [ ! -x "$TOOLS/$name/.venv/bin/python" ]; then
+    python3 -m venv "$TOOLS/$name/.venv"
+    "$TOOLS/$name/.venv/bin/pip" install -q tree-sitter==0.26.1 tree-sitter-language-pack==1.25.2 -e "$TOOLS/$name" >&2
+  fi
   echo "$TOOLS/$name/$name"
 }
 
