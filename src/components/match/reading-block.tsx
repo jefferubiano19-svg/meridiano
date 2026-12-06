@@ -1,48 +1,18 @@
-import { MISSING, type MatchReading, type Way } from "@/lib/football/dto";
-import { formatOdds, formatPct } from "@/lib/football/format";
+import { MISSING, type MatchReading } from "@/lib/football/dto";
+import { bestOddsText, levelText, marketRow, metaText, spanishText, valueRows, wayText } from "@/lib/football/ficha";
 import { betSlip, MARKETS, useBetSlip } from "@/lib/store/bet-slip";
 
-const SIDE = { home: "local", draw: "empate", away: "visita" } as const;
+/* Ficha de un partido. Textos: src/lib/football/ficha.ts (wayText y kickLabel viven allí). */
 
-export function wayText(way: Way | null): string {
-  if (!way) return MISSING;
-  return `Local ${formatPct(way.home)} · Empate ${formatPct(way.draw)} · Visita ${formatPct(way.away)}`;
-}
-
-export function kickLabel(iso: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return iso || MISSING;
-  return new Intl.DateTimeFormat("es-CO", {
-    timeZone: "America/Bogota",
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(date);
-}
 
 export function ReadingBlock({ match }: { match: MatchReading }) {
-  const readAt = match.value?.readAt;
+  const market = marketRow(match);
   return (
     <dl className="mt-3 grid gap-2 text-sm">
       <Row stack k="Probabilidad publicada" v={wayText(match.published)} />
       <Row stack k="Modelo puro" v={wayText(match.model)} />
-      {match.consensus || !match.wplay ? (
-        <Row stack k="Consenso del mercado" v={wayText(match.consensus)} />
-      ) : (
-        <Row stack k="Mercado (solo Wplay)" v={wayText(match.wplay)} />
-      )}
-      {match.bestOdds ? (
-        <>
-          <Row
-            stack
-            k={`Mejor cuota (${match.bestOdds.houses} casas)`}
-            v={`1 ${formatOdds(match.bestOdds.home.odds)} ${match.bestOdds.home.house} · X ${formatOdds(match.bestOdds.draw.odds)} ${match.bestOdds.draw.house} · 2 ${formatOdds(match.bestOdds.away.odds)} ${match.bestOdds.away.house}`}
-          />
-          <Row k="Margen con la mejor cuota" v={marginText(match.bestOdds.margin)} />
-        </>
-      ) : null}
+      <Row stack k={market.k} v={market.v} />
+      {match.bestOdds ? <BestOdds best={match.bestOdds} /> : null}
       <Row k="Nivel" v={levelText(match.level)} />
       <Row k="Confianza" v={match.confidence || "baja"} />
       {match.revisar ? (
@@ -53,10 +23,9 @@ export function ReadingBlock({ match }: { match: MatchReading }) {
       ) : null}
       {match.value ? (
         <>
-          <Row k="Marca" v={`valor · ${SIDE[match.value.side]}`} />
-          <Row k="Casa" v={match.value.house || MISSING} />
-          <Row k="Cuota" v={formatOdds(match.value.odds)} />
-          <Row k="Hora de lectura" v={readAt || MISSING} />
+          {valueRows(match.value).map((row) => (
+            <Row key={row.k} k={row.k} v={row.v} />
+          ))}
           <p className="text-xs text-muted">No es una recomendación.</p>
         </>
       ) : (
@@ -66,23 +35,14 @@ export function ReadingBlock({ match }: { match: MatchReading }) {
   );
 }
 
-const LEVELS: Record<string, string> = {
-  A: "A · Dixon-Coles de la liga",
-  B: "B · ratings globales",
-  C: "C · goles recientes",
-  "5.4": "Selecciones · Elo",
-  M: "M · solo mercado",
-};
-
-/** Margen de la casa que queda tomando la mejor cuota de cada resultado. Negativo: las casas se contradicen. */
-function marginText(margin: number): string {
-  const value = `${(Math.abs(margin) * 100).toFixed(1).replace(".", ",")} %`;
-  return margin >= 0 ? value : `−${value} (las casas no coinciden: revisa que las cuotas sigan vigentes)`;
-}
-
-function levelText(level: string | null | undefined): string {
-  if (!level) return MISSING;
-  return LEVELS[level] ?? level;
+function BestOdds({ best }: { best: NonNullable<MatchReading["bestOdds"]> }) {
+  const text = bestOddsText(best);
+  return (
+    <>
+      <Row stack k={text.k} v={text.v} />
+      <Row k="Margen con la mejor cuota" v={text.margin} />
+    </>
+  );
 }
 
 function Row({ k, v, stack = false }: { k: string; v: string; stack?: boolean }) {
@@ -112,9 +72,24 @@ export function MatchReadingCard({
   /** Puesto en una lista (1 = mejor), si la lista lo usa. */
   rank?: { position: number; total: number } | null;
 }) {
-  const score =
-    match.homeScore != null && match.awayScore != null ? `${match.homeScore}–${match.awayScore}` : null;
-  const body = (
+  const body = <CardBody match={match} extra={extra} rank={rank} />;
+  return (
+    <article className="block rounded-xl bg-surface p-4 shadow-[var(--shadow-border)]">
+      {match.href ? (
+        <a href={match.href} className="block">
+          {body}
+        </a>
+      ) : (
+        body
+      )}
+      <AddToBet match={match} />
+    </article>
+  );
+}
+
+function CardBody({ match, extra, rank }: { match: MatchReading; extra?: string; rank?: { position: number; total: number } | null }) {
+  const spanish = spanishText(match);
+  return (
     <>
       <div className="flex items-start justify-between gap-3">
         <p className="text-[11px] uppercase tracking-[0.14em] text-subtle">{match.competition || MISSING}</p>
@@ -130,48 +105,30 @@ export function MatchReadingCard({
       <h2 className="mt-1 font-display text-2xl tracking-tight">
         {match.home} — {match.away}
       </h2>
-      {match.homeEs || match.awayEs ? (
-        <p className="mt-0.5 text-xs text-muted">
-          En español: {match.homeEs || match.home} — {match.awayEs || match.away}
-        </p>
-      ) : null}
-      <p className="mt-1 text-xs text-muted">
-        {kickLabel(match.kickoff)}
-        {score ? ` · ${score}` : ""}
-        {match.status ? ` · ${match.status}` : ""}
-      </p>
-      {match.badges?.length ? (
-        <div className="mt-2 flex flex-wrap gap-1.5">
-          {match.badges.map((badge) => (
-            <span
-              key={badge.key}
-              className={`rounded-full px-2 py-0.5 text-[11px] ring-1 ${
-                badge.key === "valor"
-                  ? "bg-accent text-accent-fg ring-transparent"
-                  : "bg-elevated text-fg ring-border"
-              }`}
-            >
-              {badge.label}
-            </span>
-          ))}
-        </div>
-      ) : null}
+      {spanish ? <p className="mt-0.5 text-xs text-muted">{spanish}</p> : null}
+      <p className="mt-1 text-xs text-muted">{metaText(match)}</p>
+      <Badges badges={match.badges} />
       {extra ? <p className="mt-2 text-sm text-fg">{extra}</p> : null}
       <ReadingBlock match={match} />
     </>
   );
-  const className = "block rounded-xl bg-surface p-4 shadow-[var(--shadow-border)]";
+}
+
+function Badges({ badges }: { badges: MatchReading["badges"] }) {
+  if (!badges?.length) return null;
   return (
-    <article className={className}>
-      {match.href ? (
-        <a href={match.href} className="block">
-          {body}
-        </a>
-      ) : (
-        body
-      )}
-      <AddToBet match={match} />
-    </article>
+    <div className="mt-2 flex flex-wrap gap-1.5">
+      {badges.map((badge) => (
+        <span
+          key={badge.key}
+          className={`rounded-full px-2 py-0.5 text-[11px] ring-1 ${
+            badge.key === "valor" ? "bg-accent text-accent-fg ring-transparent" : "bg-elevated text-fg ring-border"
+          }`}
+        >
+          {badge.label}
+        </span>
+      ))}
+    </div>
   );
 }
 

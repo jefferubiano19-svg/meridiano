@@ -1,6 +1,14 @@
 import { useState } from "react";
 import { downloadExcel, downloadPdf, releaseDownload, type ExportSheet } from "@/lib/export/download";
 
+type Kind = "pdf" | "excel";
+
+/** Extensión y nombre de cada tipo de archivo. */
+const KINDS: Record<Kind, { ext: string; label: string }> = {
+  pdf: { ext: "pdf", label: "PDF" },
+  excel: { ext: "xlsx", label: "Excel" },
+};
+
 export function ExportBar({
   filename,
   title,
@@ -10,20 +18,19 @@ export function ExportBar({
   title: string;
   build: () => ExportSheet;
 }) {
-  const [busy, setBusy] = useState<"pdf" | "excel" | null>(null);
+  const [busy, setBusy] = useState<Kind | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [file, setFile] = useState<{ href: string; name: string } | null>(null);
+  const [file, setFile] = useState<{ href: string; name: string; kind: Kind } | null>(null);
 
-  async function run(kind: "pdf" | "excel") {
+  async function run(kind: Kind) {
     setBusy(kind);
     setError(null);
     try {
       const sheet = build();
       const href = kind === "excel" ? await downloadExcel(filename, sheet) : downloadPdf(filename, title, sheet);
-      const name = kind === "excel" ? `${filename}.xlsx` : `${filename}.pdf`;
       setFile((current) => {
         if (current) releaseDownload(current.href);
-        return { href, name };
+        return { href, name: `${filename}.${KINDS[kind].ext}`, kind };
       });
     } catch {
       setError("No se pudo armar el archivo.");
@@ -34,32 +41,32 @@ export function ExportBar({
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        disabled={busy != null}
-        onClick={() => void run("pdf")}
-        className="h-10 rounded-full bg-elevated px-4 text-xs uppercase tracking-wider text-fg disabled:opacity-60"
-      >
-        {busy === "pdf" ? "PDF…" : "PDF"}
-      </button>
-      <button
-        type="button"
-        disabled={busy != null}
-        onClick={() => void run("excel")}
-        className="h-10 rounded-full bg-elevated px-4 text-xs uppercase tracking-wider text-fg disabled:opacity-60"
-      >
-        {busy === "excel" ? "Excel…" : "Excel"}
-      </button>
+      <KindButton kind="pdf" busy={busy} onClick={() => void run("pdf")} />
+      <KindButton kind="excel" busy={busy} onClick={() => void run("excel")} />
       {file ? (
         <a
           href={file.href}
           download={file.name}
           className="inline-flex h-10 items-center rounded-full bg-accent px-4 text-xs text-accent-fg"
         >
-          Bajar {file.name.endsWith(".pdf") ? "PDF" : "Excel"}
+          Bajar {KINDS[file.kind].label}
         </a>
       ) : null}
       {error ? <span className="text-xs text-muted">{error}</span> : null}
     </div>
+  );
+}
+
+function KindButton({ kind, busy, onClick }: { kind: Kind; busy: Kind | null; onClick: () => void }) {
+  const label = KINDS[kind].label;
+  return (
+    <button
+      type="button"
+      disabled={busy != null}
+      onClick={onClick}
+      className="h-10 rounded-full bg-elevated px-4 text-xs uppercase tracking-wider text-fg disabled:opacity-60"
+    >
+      {busy === kind ? `${label}…` : label}
+    </button>
   );
 }

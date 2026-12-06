@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { shiftDay } from "@/lib/football/clock";
 import type { MatchReading } from "@/lib/football/dto";
 import { ExportBar } from "@/components/export-bar";
-import { kickLabel } from "@/components/match/reading-block";
+import { kickLabel } from "@/lib/football/ficha";
 import { loadDay, loadModelo } from "@/lib/football/pages";
 import { useAgendaToday } from "@/lib/football/use-today";
 import { MARKET_NAME, VALUE_MAX_EV, VALUE_MIN_EV } from "@/lib/football/valor";
