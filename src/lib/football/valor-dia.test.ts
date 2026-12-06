@@ -86,6 +86,21 @@ describe("«Valor del día» del corte: selecciones 1X2", () => {
     assert.equal(run([match("a", undefined)]).fresh.length, 0);
   });
 
+  it("una retirada en la primera cuota también saca a la casa", () => {
+    const three = plain.slice(1);
+    assert.equal(run([match("a", { "1X2": [book("Betano.co", [1.8, 3.6, 4.6], [0]), ...three.slice(1)] })]).fresh.length, 0);
+  });
+
+  it("una casa con margen imposible deja sin consenso aunque haya mejor cuota: ni selección ni favorito", () => {
+    const got = run([match("a", { "1X2": [...plain.slice(1, 3), book("Stake.latam", [1.5, 2.5, 3])] }), match("f", { "1X2": [...favorite.slice(0, 2), book("Stake.latam", [1.5, 2.5, 3])] })]);
+    assert.deepEqual([got.fresh, got.favorites], [[], []]);
+  });
+
+  it("una hora de lectura vacía se guarda tal cual (no como null)", () => {
+    assert.equal(run([match("a", { "1X2": plain }, { readAtBogota: "" })]).rows[0].readAt, "");
+    assert.equal(run([match("f", { "1X2": favorite }, { readAtBogota: "" })]).favorites[0].readAt, "");
+  });
+
   it("de una fila con más de tres cuotas usa las tres primeras; una retirada después de la tercera no cuenta", () => {
     const four = [book("Betano.co", [1.8, 3.6, 4.6, 9], [3]), ...plain.slice(1)];
     const got = run([match("a", { "1X2": four })]);
@@ -131,6 +146,7 @@ describe("«Valor del día» del corte: empate no válido y doble oportunidad", 
   it("solo filas colombianas de dos cuotas vigentes", () => {
     const only = (rows: ReturnType<typeof book>[]) => run([match("a", { "1X2": plain, dnb: rows }, sameVisit)]).fresh.length;
     assert.equal(only([book("Betano.co", [1.45, 3.2], [1]), ...dnb.slice(1)]), 1);
+    assert.equal(only([book("Betano.co", [1.45, 3.2], [0]), ...dnb.slice(1)]), 1);
     assert.equal(only([book("Betano.co", [1.45, 3.2, 9]), ...dnb.slice(1)]), 1);
     assert.equal(only([book("bet365.us", [1.45, 3.2]), ...dnb.slice(1)]), 1);
     assert.equal(only([{ house: "Betano.co" } as ReturnType<typeof book>, ...dnb.slice(1)]), 1);
