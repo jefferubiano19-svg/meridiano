@@ -6,6 +6,7 @@ import { MatchReadingCard } from "@/components/match/reading-block";
 import { readingsSheet } from "@/lib/export/reading-rows";
 import { gd } from "@/lib/football/format";
 import type { LeaguePage } from "@/lib/football/dto";
+import { filterLeagueMatches } from "@/lib/football/ligas-page";
 import { loadLeague } from "@/lib/football/pages";
 
 export const Route = createFileRoute("/ligas/$id")({ component: LeagueDetail });
@@ -30,12 +31,7 @@ function LeagueDetail() {
     };
   }, [id]);
 
-  const matches = useMemo(() => {
-    if (!page) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return page.matches;
-    return page.matches.filter((match) => `${match.home} ${match.away}`.toLowerCase().includes(q));
-  }, [page, query]);
+  const matches = useMemo(() => (page ? filterLeagueMatches(page.matches, query) : []), [page, query]);
 
   if (page === undefined) return <p className="text-sm text-muted">Cargando la liga…</p>;
   if (!page) {

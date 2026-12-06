@@ -4,9 +4,28 @@ import { ExportBar } from "@/components/export-bar";
 import { CONFEDERATIONS, OPTA_RANK_2026 } from "@/lib/football/coverage";
 import { LEAGUES } from "@/lib/football/leagues";
 import type { LeagueCard } from "@/lib/football/dto";
+import { filterLeagues, leagueCardText, leaguesSheet } from "@/lib/football/ligas-page";
 import { loadLigas } from "@/lib/football/pages";
+import type { League } from "@/lib/football/types";
 
 export const Route = createFileRoute("/ligas")({ component: LeaguesPage });
+
+function LeagueLink({ league, card }: { league: League; card: LeagueCard | undefined }) {
+  const text = leagueCardText(card);
+  return (
+    <Link
+      to="/ligas/$id"
+      params={{ id: league.id }}
+      className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)] transition-[box-shadow] duration-150 hover:shadow-[var(--shadow-border-hover)]"
+    >
+      <p className="text-[11px] uppercase tracking-wider text-subtle">{league.country}</p>
+      <h2 className="mt-1 font-display text-2xl">{league.name}</h2>
+      <p className="mt-3 text-sm text-muted">{text.counts}</p>
+      {text.leader ? <p className="mt-2 text-xs text-subtle">{text.leader}</p> : null}
+      {league.note ? <p className="mt-2 text-xs text-muted">{league.note}</p> : null}
+    </Link>
+  );
+}
 
 function LeaguesPage() {
   const [query, setQuery] = useState("");
@@ -25,11 +44,7 @@ function LeaguesPage() {
     };
   }, []);
   const byId = useMemo(() => new Map((cards ?? []).map((card) => [card.id, card])), [cards]);
-  const leagues = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return LEAGUES;
-    return LEAGUES.filter((league) => `${league.name} ${league.country} ${league.short}`.toLowerCase().includes(q));
-  }, [query]);
+  const leagues = useMemo(() => filterLeagues(LEAGUES, query), [query]);
   return (
     <div className="space-y-10">
       <header>
@@ -43,15 +58,7 @@ function LeaguesPage() {
           <ExportBar
             filename="meridiano-ligas"
             title="Ligas"
-            build={() => ({
-              name: "Ligas",
-              headers: ["Liga", "Pais", "Equipos", "Partidos por jugar", "Lider"],
-              rows: leagues.map((league) => {
-                const card = byId.get(league.id);
-                return [league.name, league.country, card?.teams ?? "", card?.upcoming ?? "", card?.leader ?? ""];
-              }),
-              note: "Cobertura del corte. Sin goles esperados no hay cuota justa.",
-            })}
+            build={() => leaguesSheet(leagues, byId)}
           />
         </div>
       </header>
@@ -64,30 +71,9 @@ function LeaguesPage() {
       />
       {!cards ? <p className="text-sm text-muted">Cargando ligas…</p> : null}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {leagues.map((league) => {
-          const card = byId.get(league.id);
-          return (
-            <Link
-              key={league.id}
-              to="/ligas/$id"
-              params={{ id: league.id }}
-              className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)] transition-[box-shadow] duration-150 hover:shadow-[var(--shadow-border-hover)]"
-            >
-              <p className="text-[11px] uppercase tracking-wider text-subtle">{league.country}</p>
-              <h2 className="mt-1 font-display text-2xl">{league.name}</h2>
-              <p className="mt-3 text-sm text-muted">
-                {card ? `${card.teams} equipos · ${card.upcoming} partidos en agenda` : "Cargando…"}
-              </p>
-              {card?.leader ? (
-                <p className="mt-2 text-xs text-subtle">
-                  Referencia de tabla: {card.leader}
-                  {card.leaderPts != null ? ` · ${card.leaderPts} pts` : ""}
-                </p>
-              ) : null}
-              {league.note ? <p className="mt-2 text-xs text-muted">{league.note}</p> : null}
-            </Link>
-          );
-        })}
+        {leagues.map((league) => (
+          <LeagueLink key={league.id} league={league} card={byId.get(league.id)} />
+        ))}
       </div>
 
       <section>

@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ExportBar } from "@/components/export-bar";
 import { MatchReadingCard } from "@/components/match/reading-block";
 import { readingsSheet } from "@/lib/export/reading-rows";
+import { hitsText, notFoundText, sheetRows } from "@/lib/football/buscar-page";
 import type { SearchBoard } from "@/lib/football/dto";
 import { loadSearch } from "@/lib/football/pages";
 
@@ -27,7 +28,7 @@ function BuscarPage() {
       .finally(() => setBusy(false));
   }
 
-  const rows = [...(board?.hits ?? []), ...(board?.named ? [board.named] : [])];
+  const rows = sheetRows(board);
 
   return (
     <div className="space-y-8">
@@ -72,13 +73,17 @@ function BuscarPage() {
 
       {failed ? <p className="text-sm text-muted">No se pudo buscar.</p> : null}
 
-      {board && board.hits.length === 0 ? (
+      {board ? <Results board={board} date={date} competition={competition} /> : null}
+    </div>
+  );
+}
+
+function Results({ board, date, competition }: { board: SearchBoard; date: string; competition: string }) {
+  return (
+    <>
+      {board.hits.length === 0 ? (
         <div className="space-y-3">
-          <p className="text-sm text-muted">
-            Ese cruce no está en la agenda
-            {date ? ` el ${date}` : ""}
-            {competition ? ` en ${competition}` : ""}. {board.note}
-          </p>
+          <p className="text-sm text-muted">{notFoundText(board, date, competition)}</p>
           {board.others.length > 0 ? (
             <div className="space-y-2">
               <p className="text-sm text-muted">También hay estos cruces publicados, en otra fecha:</p>
@@ -88,25 +93,18 @@ function BuscarPage() {
             </div>
           ) : null}
         </div>
-      ) : null}
-
-      {board && board.hits.length > 0 ? (
+      ) : (
         <div className="space-y-2">
-          <p className="text-sm text-muted">
-            {board.hits.length === 30
-              ? "30 cruces. Afina la fecha o la competición."
-              : `${board.hits.length} cruce${board.hits.length === 1 ? "" : "s"} publicado${board.hits.length === 1 ? "" : "s"}.`}
-          </p>
+          <p className="text-sm text-muted">{hitsText(board.hits.length)}</p>
           <div className="grid gap-3 md:grid-cols-2">
             {board.hits.map((hit) => (
               <MatchReadingCard key={hit.id} match={hit} />
             ))}
           </div>
         </div>
-      ) : null}
-
-      {board?.named ? <MatchReadingCard match={board.named} extra={board.note} /> : null}
-    </div>
+      )}
+      {board.named ? <MatchReadingCard match={board.named} extra={board.note} /> : null}
+    </>
   );
 }
 
