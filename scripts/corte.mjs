@@ -27,9 +27,11 @@ import {
 // «Valor del día» del corte: qué selecciones y qué «Favorito con valor» se registran (función pura con pruebas).
 import { dayValue } from "../src/lib/football/valor-dia.ts";
 // Lector de la Lite y decisiones de los pasos del corte (agenda y cuotas), con pruebas.
-import { clockOf, finalScore, parseLite } from "../src/lib/football/lite.ts";
+import { finalScore, parseLite } from "../src/lib/football/lite.ts";
 import { renameCompetitions, updateAgenda } from "../src/lib/football/corte-agenda.ts";
-import { consensusTargets, doubleTargets, keptLiteOdds, playable, updateWplay } from "../src/lib/football/corte-cuotas.ts";
+import { consensusTargets, doubleTargets, keptLiteOdds, updateWplay } from "../src/lib/football/corte-cuotas.ts";
+import { applyNoonClosings, newMarks as newMarksOf, noonClosingTargets } from "../src/lib/football/corte-marcas.ts";
+import { comboOf, predictionRecord, predictionTargets } from "../src/lib/football/corte-predicciones.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const GAP_MS = 3000;
@@ -1062,20 +1064,13 @@ async function main() {
   wplayFile.source = "m.flashscore.co/?d=0&s=5 (cuotas 1X2 de Wplay de la versión Lite). La escribe el corte.";
   writeJson("wplay-odds.json", wplayFile);
 
-  const now = Date.now();
   const predictions = readJson("predictions.json");
   const sheetsSoFar = readJsonOptional("sheets-history.json", { byId: {} }).byId ?? {};
   const fresh = (await step("predicciones", async () => {
     const { buildCard, ENGINE_VERSION } = await import("../src/lib/football/card.ts");
     const rows = [];
-    for (const row of today) {
-      if (row.klass !== "sched" || row.suspended || !playable(row)) continue;
-      const clock = clockOf(row);
-      if (!clock) continue;
-      const kickoff = `${todayName}T${clock}:00-05:00`;
-      const kickoffMs = Date.parse(kickoff);
-      // Elegible si faltaban 10+ minutos al empezar el corte: todos los datos que usa se leyeron antes del inicio.
-      if (!Number.isFinite(kickoffMs) || kickoffMs - cutStartedMs < PREMATCH_MS) continue;
+    // Qué se predice, la fila guardada y la combinada (corte-predicciones.ts); la tarjeta, card.ts.
+    for (const { row, kickoff } of predictionTargets(today, todayName, cutStartedMs)) {
       const stored = byId.get(row.id);
       let card = null;
       try {
@@ -1094,48 +1089,11 @@ async function main() {
         continue;
       }
       if (!card) continue;
-      const sides = [
-        ["home", row.home, card.published.home],
-        ["draw", "Empate", card.published.draw],
-        ["away", row.away, card.published.away],
-      ].sort((a, b) => b[2] - a[2]);
-      rows.push({
-        id: `${row.id}@${started}`,
-        matchId: row.id,
-        home: row.home,
-        away: row.away,
-        competition: stored?.[2] ?? row.league,
-        kickoff,
-        calculatedAt: started,
-        origin: "corte",
-        level: card.level,
-        engine: ENGINE_VERSION,
-        lambdaHome: card.lambdaHome,
-        lambdaAway: card.lambdaAway,
-        model: card.model,
-        consensus: card.consensus,
-        published: card.published,
-        marketWeight: card.marketWeight,
-        marketSource: card.marketSource,
-        probabilities: card.probabilities,
-        pick: { key: sides[0][0], name: sides[0][1], probability: sides[0][2] },
-        shadow: card.shadow,
-        verifiedOdds: keptOdds[row.id] ? { source: "m.flashscore.co/?d=0&s=5", readAtBogota: started, wplay1x2: keptOdds[row.id] } : null,
-        history: "mismo motor que la app: niveles A/B/C/M, Elo de selecciones y mezcla 80/20",
-        afterKickoff: false,
-        locked: true,
-      });
+      rows.push(predictionRecord({ row, kickoff, competition: stored?.[2] ?? row.league, card, started, engine: ENGINE_VERSION, wplay: keptOdds[row.id] ?? null }));
     }
     return rows;
   })) ?? [];
-  const seen = new Set();
-  const combo = [];
-  for (const row of [...fresh].sort((a, b) => a.kickoff.localeCompare(b.kickoff))) {
-    if (combo.length >= 20 || seen.has(row.competition)) continue;
-    seen.add(row.competition);
-    combo.push(row);
-    row.origin = "combo";
-  }
+  const combo = comboOf(fresh);
   predictions.records.push(...fresh);
   writeJson("predictions.json", predictions);
 
@@ -1157,47 +1115,21 @@ async function main() {
 
   const registry = readJson("value-marks.json");
   const marksCleaned = cleanRegistry(registry);
-  const known = new Set(registry.marks.map((mark) => [mark.matchId, mark.market, mark.line ?? "", mark.house, mark.outcome].join("|")));
-  const newMarks = [];
-  for (const row of oddsRead ?? []) {
-    if (!row.books) continue;
-    for (const mark of marksFromOdds(row, row.books, started)) {
-      const key = [mark.matchId, mark.market, mark.line ?? "", mark.house, mark.outcome].join("|");
-      if (known.has(key)) continue;
-      known.add(key);
-      newMarks.push(mark);
-    }
-  }
+  // Marcas nuevas y cierre del mediodía (corte-marcas.ts).
+  const newMarks = newMarksOf(registry.marks, (oddsRead ?? []).filter((row) => row.books), (row) => marksFromOdds(row, row.books, started));
   registry.marks.push(...newMarks);
   registry.checkedAt = started;
 
   let closingRead = 0;
   if (noon) {
-    const open = registry.marks.filter((mark) => mark.closingOdds == null && Date.parse(mark.kickoff) > Date.now());
-    const unique = [...new Map(open.map((mark) => [mark.matchId, mark])).values()];
+    const unique = noonClosingTargets(registry.marks, Date.now());
     const closes = await step("cierre-12", () => browserPages(unique.map((mark) => ({
       id: mark.matchId,
       kind: "cierre",
       url: `https://www.flashscore.co/partido/${mark.matchId}/`,
       read: async (page) => ({ books: (await readOdds(page)).books }),
     }))));
-    for (const row of closes ?? []) {
-      if (!row.books) continue;
-      for (const mark of registry.marks) {
-        if (mark.matchId !== row.id || mark.closingOdds != null) continue;
-        if (!(Date.parse(mark.kickoff) > Date.now())) continue;
-        // Un cierre leído en el mismo corte que la marca no es un cierre: CLV 0 por construcción.
-        if (!(Date.parse(started) - Date.parse(mark.readAt ?? "") >= 60 * 60 * 1000)) continue;
-        const same = row.books.find((book) => book.book === mark.house && book.market === (mark.market ?? "1x2") && (book.line ?? null) === (mark.line ?? null) && !book.struck);
-        const index = Number.isInteger(mark.outcomeIndex) ? mark.outcomeIndex : mark.outcome === "X" || mark.side === "draw" ? 1 : mark.outcome === "2" || mark.outcome === "menos" || mark.outcome === "no" || mark.side === "away" ? (mark.market === "1x2" || !mark.market ? 2 : 1) : 0;
-        const price = same?.odds?.[index];
-        if (!(price > 1)) continue;
-        mark.closingOdds = price;
-        mark.clv = mark.odds / price - 1;
-        mark.closedAt = started;
-        closingRead += 1;
-      }
-    }
+    closingRead = applyNoonClosings(registry.marks, closes ?? [], started, Date.now());
   } else {
     reads.push({ kind: "cierre-12", skipped: "CORTE no es mediodia" });
   }
@@ -1453,19 +1385,8 @@ async function repair() {
     read: async (page) => readOdds(page),
   }))));
   const registry = readJson("value-marks.json");
-  const known = new Set(registry.marks.map((mark) => [mark.matchId, mark.market, mark.line ?? "", mark.house, mark.outcome].join("|")));
-  const newMarks = [];
-  let booksSeen = 0;
-  for (const row of oddsRead ?? []) {
-    booksSeen += Array.isArray(row.books) ? row.books.length : 0;
-    if (!Array.isArray(row.books)) continue;
-    for (const mark of marksFromOdds(row, row.books, started)) {
-      const key = [mark.matchId, mark.market, mark.line ?? "", mark.house, mark.outcome].join("|");
-      if (known.has(key)) continue;
-      known.add(key);
-      newMarks.push(mark);
-    }
-  }
+  const booksSeen = (oddsRead ?? []).reduce((sum, row) => sum + (Array.isArray(row.books) ? row.books.length : 0), 0);
+  const newMarks = newMarksOf(registry.marks, (oddsRead ?? []).filter((row) => Array.isArray(row.books)), (row) => marksFromOdds(row, row.books, started));
   registry.marks.push(...newMarks);
   registry.checkedAt = started;
   writeJson("value-marks.json", registry);
