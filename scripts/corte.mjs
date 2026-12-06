@@ -7,6 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 // La matemática del dinero vive en un solo lugar (src/lib/football/mercados.ts); el corte corre con register-ts.
 import { COLOMBIAN_HOUSE, minOdds, pickMinOdds, stillValuable } from "../src/lib/football/mercados.ts";
+import { keepClosings, mergeClosings } from "../src/lib/football/cierres.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const GAP_MS = 3000;
@@ -1652,7 +1653,11 @@ async function finishCut(coverage, previous = null) {
       predictions: readJsonOptional("predictions.json", { records: [] }).records ?? [],
       evaluations: readJsonOptional("evaluations.json", {}),
       marks: readJsonOptional("value-marks.json", { marks: [] }).marks ?? [],
-      closings: readJsonOptional("cierres.json", { byMatch: {} }).byMatch ?? {},
+      // Con los cierres restaurados del historial (borrados a los 30 días hasta el 6 dic 2026).
+      closings: mergeClosings(
+        readJsonOptional("cierres-historico.json", { byMatch: {} }).byMatch ?? {},
+        readJsonOptional("cierres.json", { byMatch: {} }).byMatch ?? {},
+      ),
       picks: readPicks(),
       favorites: readJsonOptional("favoritos-registro.json", { picks: [] }).picks ?? [],
       agenda: readJsonOptional("agenda.json", { matches: [] }).matches ?? [],
@@ -1754,10 +1759,10 @@ async function cierre() {
   const registry = readJsonOptional("value-marks.json", { marks: [] });
   const file = readJsonOptional("cierres.json", { byMatch: {} });
   file.rule =
-    "Cuotas 1X2 de las casas leídas entre 10 y 130 min antes del inicio de los partidos con marca de valor o de «Valor del día». Las escribe cierre.yml cada hora; queda la última lectura antes del inicio. 30 días.";
-  const keep = now - 30 * 24 * 3600 * 1000;
-  file.byMatch = Object.fromEntries(Object.entries(file.byMatch ?? {}).filter(([, row]) => Date.parse(row?.kickoff ?? "") >= keep));
+    "Cuotas 1X2 de las casas leídas entre 10 y 130 min antes del inicio de los partidos con marca de valor o de «Valor del día». Las escribe cierre.yml cada hora; queda la última lectura antes del inicio. Las de partidos con selección o marca se guardan siempre; las demás, 30 días (src/lib/football/cierres.ts).";
   const picks = readPicks();
+  const measured = new Set([...(registry.marks ?? []), ...picks].map((mark) => mark.matchId));
+  file.byMatch = keepClosings(file.byMatch ?? {}, measured, now);
   const targets = [
     ...new Map(
       [...(registry.marks ?? []), ...picks]
