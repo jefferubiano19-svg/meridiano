@@ -17,7 +17,6 @@ import {
   keepRecent,
   mergeRetry,
   missingClosings,
-  pickKey,
   PREMATCH_MS,
   recordReadings,
   refreshTargets,
@@ -25,6 +24,8 @@ import {
   runRows,
   scanTargets,
 } from "../src/lib/football/cierre-plan.ts";
+// «Valor del día» del corte: qué selecciones y qué «Favorito con valor» se registran (función pura con pruebas).
+import { dayValue } from "../src/lib/football/valor-dia.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const GAP_MS = 3000;
@@ -1407,79 +1408,30 @@ async function main() {
   let favoritesAdded = 0;
   const newPicks = [];
   await step("valor-del-dia", async () => {
-    const { consensusFromOffers, bestFromOffers, valuePicks, doublePicks, favoritePick } = await import("../src/lib/football/valor.ts");
     // «Favorito con valor» (en prueba): registro aparte, no se mezcla con «Valor del día».
     const favFile = readJsonOptional("favoritos-registro.json", { picks: [] });
     favFile.rule =
       "«Favorito con valor» EN PRUEBA (5 nov 2026): favorito de 65 %+ según la corrección de favoritos fuertes (favorites.ts) cuya mejor cuota paga entre +3 % y +15 % sobre esa probabilidad. Una fila por partido, la primera vez que aparece; no se edita. No es «Valor del día».";
     favFile.picks = Array.isArray(favFile.picks) ? favFile.picks : [];
-    const favSeen = new Set(favFile.picks.map((pick) => pick.matchId));
-    const stored = readJsonOptional("combo-odds.json", { matches: [] }).matches ?? [];
     const registro = readJsonOptional("valor-registro.json", { picks: [] });
     registro.rule =
       "Selecciones de «Valor del día» (mejor cuota de 3+ casas entre +3 % y +15 % sobre el consenso de las casas; desde el 5 nov 2026, regla v2: solo resultados de 40 % o más). Una fila por partido, mercado y resultado, guardada la primera vez que aparece; no se edita.";
     registro.picks = Array.isArray(registro.picks) ? registro.picks : [];
-    // Clave: partido y resultado (1X2, como antes) o partido, mercado y resultado (doble oportunidad, empate no válido).
-    const keyOf = pickKey;
-    // También las que ya encontró la búsqueda de cada hora (valor-hora.json): no se registran dos veces.
-    const seen = new Set(readPicks().map(keyOf));
-    for (const item of stored) {
-      const row = byId.get(item.id);
-      if (!row || row[5] !== "por-jugar" || !(Date.parse(row[1]) - Date.now() > PREMATCH_MS)) continue;
-      const offers = (item.markets?.["1X2"] ?? [])
-        .filter(colombian)
-        .filter((book) => Array.isArray(book.cells) && book.cells.length >= 3 && !book.cells.slice(0, 3).some((cell) => cell.withdrawn))
-        .map((book) => ({ house: String(book.house).replace(/\.(co|latam|com)$/i, ""), odds: book.cells.slice(0, 3).map((cell) => Number(cell.text)) }));
-      const probs = consensusFromOffers(offers);
-      const best = bestFromOffers(offers);
-      if (!probs || !best) continue;
-      for (const pick of valuePicks(probs, best, offers.length)) {
-        const key = `${item.id}|${pick.outcomeIndex}`;
-        if (seen.has(key)) continue;
-        seen.add(key);
-        newPicks.push({ matchId: item.id, home: row[3], away: row[4], competition: row[2], kickoff: row[1], outcomeIndex: pick.outcomeIndex, prob: pick.prob, house: pick.house, odds: pick.odds, ev: pick.ev });
-        registro.picks.push({
-          matchId: item.id,
-          home: row[3],
-          away: row[4],
-          competition: row[2],
-          kickoff: row[1],
-          outcomeIndex: pick.outcomeIndex,
-          prob: pick.prob,
-          house: pick.house,
-          odds: pick.odds,
-          ev: pick.ev,
-          readAt: item.readAtBogota ?? null,
-          savedAt: started,
-          // v2 (5 nov 2026): solo 40 % o más de probabilidad (valor.ts → VALUE_MIN_PROB).
-          rule: "v2",
-        });
-        valuePicksAdded += 1;
-      }
-      const fav = favoritePick(probs, best, offers.length, { home: row[3], away: row[4], competition: row[2] });
-      if (fav && !favSeen.has(item.id)) {
-        favSeen.add(item.id);
-        favFile.picks.push({ matchId: item.id, home: row[3], away: row[4], competition: row[2], kickoff: row[1], market: "1x2", ...fav, readAt: item.readAtBogota ?? null, savedAt: started });
-        favoritesAdded += 1;
-      }
-      // Doble oportunidad y empate no válido, con el mismo consenso 1X2 y solo si los dos son de la misma visita
-      // (storeDouble): con una 1X2 de otra hora el «valor» puede ser solo el movimiento del mercado.
-      const sameVisit = Boolean(item.doubleReadAt) && item.doubleReadAt === item.readAtBogota;
-      const doubleOffers = (key, cells) =>
-        (sameVisit ? (item.markets?.[key] ?? []) : [])
-          .filter(colombian)
-          .filter((book) => Array.isArray(book.cells) && book.cells.length === cells && !book.cells.some((cell) => cell.withdrawn))
-          .map((book) => ({ house: String(book.house).replace(/\.(co|latam|com)$/i, ""), odds: book.cells.map((cell) => Number(cell.text)) }));
-      for (const pick of doublePicks(probs, doubleOffers("dc", 3), doubleOffers("dnb", 2))) {
-        const key = keyOf({ matchId: item.id, market: pick.market, outcomeIndex: pick.outcomeIndex });
-        if (seen.has(key)) continue;
-        seen.add(key);
-        const base = { matchId: item.id, home: row[3], away: row[4], competition: row[2], kickoff: row[1], market: pick.market, outcomeIndex: pick.outcomeIndex, prob: pick.prob, pDraw: pick.pDraw, house: pick.house, odds: pick.odds, ev: pick.ev };
-        newPicks.push(base);
-        registro.picks.push({ ...base, readAt: item.doubleReadAt ?? item.readAtBogota ?? null, savedAt: started, rule: "v2" });
-        valuePicksAdded += 1;
-      }
-    }
+    // Qué se registra (valor-dia.ts): 1X2 y empate no válido (dobles solo de la misma visita), sin repetir las ya
+    // registradas por el corte o por la búsqueda de cada hora (valor-hora.json); «Favorito con valor» aparte.
+    const found = dayValue({
+      combo: readJsonOptional("combo-odds.json", { matches: [] }).matches ?? [],
+      agenda: byId,
+      registered: readPicks(),
+      favoriteIds: favFile.picks.map((pick) => pick.matchId),
+      now: Date.now(),
+      started,
+    });
+    newPicks.push(...found.fresh);
+    registro.picks.push(...found.rows);
+    favFile.picks.push(...found.favorites);
+    valuePicksAdded += found.rows.length;
+    favoritesAdded += found.favorites.length;
     writeJson("valor-registro.json", registro);
     writeJson("favoritos-registro.json", favFile);
   });
