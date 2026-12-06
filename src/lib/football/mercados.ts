@@ -20,6 +20,11 @@ export function isColombian(row: { book?: unknown; house?: unknown } | null | un
   return COLOMBIAN_HOUSE.test(String(row?.book ?? row?.house ?? "").trim());
 }
 
+/** Nombre corto de la casa, como se guarda en las selecciones («Betano.co» → «Betano»). */
+export function shortHouse(house: string): string {
+  return String(house).replace(/\.(co|latam|com)$/i, "");
+}
+
 export type Outcome = 0 | 1 | 2;
 export type Selection =
   | { market: "1x2"; outcomeIndex: Outcome }

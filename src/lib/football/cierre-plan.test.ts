@@ -239,6 +239,10 @@ describe("registro de cada lectura en cierres.json (lastRun)", () => {
     ]);
   });
 
+  it("una falla sin mensaje queda como texto vacío (no como «sin falla»)", () => {
+    assert.equal(runRows([{ id: "a", failed: "" }])[0].failed, "");
+  });
+
   it("cuántas se releyeron y cuántas de esas quedaron con 3 casas", () => {
     const three = [read("Betano.co", [2, 3, 4]), read("Wplay.co", [2, 3, 4]), read("bwin.co", [2, 3, 4])];
     const counts = retryCounts([{ id: "a", books: three }, { id: "b", retried: true, books: three }, { id: "c", retried: true, books: [] }]);
@@ -410,5 +414,15 @@ describe("aviso «ya no tiene valor»", () => {
       ],
     );
     assert.deepEqual(Object.keys(got.lostMarks), ["a|dc|0", "a|dnb|2", "a|dnb|0"]);
+  });
+
+  it("si todas las casas pagan 1,00 en ese mercado, ya no tiene valor (se avisa con 1,00)", () => {
+    const dnbHome = pick("a", 300, { rule: "v2", market: "dnb", outcomeIndex: 0, house: "Betano", odds: 1.4, pDraw: 0.26 });
+    const books = [...threeHouses, read("Betano.co", [1, 3.0], "dnb"), read("Wplay.co", [1, 3.1], "dnb")];
+    const got = value({ read: [{ id: "a", kickoff: at(300), books }], registered: [dnbHome] });
+    assert.deepEqual(
+      got.lost.map((l) => [l.market, l.nowHouse, l.nowOdds]),
+      [["dnb", "Betano", 1]],
+    );
   });
 });

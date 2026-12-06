@@ -13,6 +13,7 @@ import {
   normalize,
   refundProb,
   settle,
+  shortHouse,
   stillValuable,
   valueAt,
   winProb,
@@ -172,5 +173,9 @@ describe("casas colombianas", () => {
     assert.equal(isColombian({ house: "bet365.us" }), false);
     assert.equal(isColombian({}), false);
     assert.equal(isColombian(null), false);
+  });
+  it("nombre corto de la casa, como se guarda en las selecciones: sin el dominio final", () => {
+    assert.deepEqual(["Betano.co", "Stake.latam", "Bwin.COM", "BetPlay", "Wplay.co.uk", "co.Wplay"].map(shortHouse), ["Betano", "Stake", "Bwin", "BetPlay", "Wplay.co.uk", "co.Wplay"]);
+    assert.equal(shortHouse(undefined as unknown as string), "undefined");
   });
 });

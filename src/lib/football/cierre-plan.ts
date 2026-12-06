@@ -9,7 +9,7 @@
  *  - Qué avisos «ya no tiene valor» se mandan (una vez por selección).
  * ------------------------------------------------------------------------- */
 
-import { isColombian, minOdds, stillValuable, type Selection } from "./mercados";
+import { isColombian, minOdds, shortHouse, stillValuable, type Selection } from "./mercados";
 import { bestFromOffers, consensusFromOffers, doublePicks, valuePicks, type Offer } from "./valor";
 
 const MINUTE = 60 * 1000;
@@ -215,14 +215,11 @@ export function runRows(read: Reading[]) {
   }));
 }
 
-/** Nombre corto de la casa, como en valor-registro.json («Betano.co» → «Betano»). */
-const short = (house: string) => String(house).replace(/\.(co|latam|com)$/i, "");
-
 /** Ofertas de una lectura: casas colombianas vigentes, por mercado. */
 function offersOf(row: Reading) {
   const usable = (row.books ?? []).filter(isColombian).filter((book) => !book.struck && Array.isArray(book.odds));
   const of = (market: string, cells: number): Offer[] =>
-    usable.filter((book) => book.market === market && book.odds.length === cells).map((book) => ({ house: short(book.book), odds: book.odds }));
+    usable.filter((book) => book.market === market && book.odds.length === cells).map((book) => ({ house: shortHouse(book.book), odds: book.odds }));
   return { "1x2": of("1x2", 3), dc: of("dc", 3), dnb: of("dnb", 2) };
 }
 
