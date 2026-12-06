@@ -295,17 +295,19 @@ describe("selecciones nuevas de la búsqueda de cada hora", () => {
     assert.deepEqual(got.lost, []);
   });
 
-  it("doble oportunidad con el consenso 1X2 de la misma lectura, con mercado y probabilidad de empate", () => {
-    const books = [...fourHouses, read("Betano.co", [1.33, 1.2, 1.3], "dc"), read("Wplay.co", [1.25, 1.2, 1.3], "dc"), read("bwin.co", [1.22, 1.2, 1.3], "dc")];
-    const got = value({ read: [{ id: "a", kickoff: at(300), books }] });
+  // Desde el 6 dic 2026 la doble oportunidad no entra en «Valor del día»: Betano 1,33 en 1X daría +7 % y no se registra.
+  it("empate no válido con el consenso 1X2 de la misma lectura, con mercado y probabilidad de empate; doble oportunidad no", () => {
+    const dc = [read("Betano.co", [1.33, 1.2, 1.3], "dc"), read("Wplay.co", [1.25, 1.2, 1.3], "dc"), read("bwin.co", [1.22, 1.2, 1.3], "dc")];
+    const dnb = [read("Betano.co", [1.45, 3.2], "dnb"), read("Wplay.co", [1.3, 3], "dnb"), read("bwin.co", [1.32, 3.1], "dnb")];
+    const got = value({ read: [{ id: "a", kickoff: at(300), books: [...fourHouses, ...dc, ...dnb] }] });
     assert.deepEqual(
       got.fresh.map((p) => [p.market ?? "1x2", p.outcomeIndex, p.house, p.odds]),
       [
         ["1x2", 0, "Stake", 1.95],
-        ["dc", 0, "Betano", 1.33],
+        ["dnb", 0, "Betano", 1.45],
       ],
     );
-    near(got.fresh[1].pDraw as number, 0);
+    near(got.fresh[1].pDraw as number, 0.2641603103461049);
     assert.equal(Object.keys(got.fresh[1]).join(","), "matchId,home,away,competition,kickoff,market,pDraw,outcomeIndex,prob,house,odds,ev");
   });
 
