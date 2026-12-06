@@ -34,6 +34,8 @@ jobs:
             let marks = [];
             try { marks = JSON.parse(fs.readFileSync("data/value-marks.json", "utf8")).marks || []; } catch {}
             try { marks = marks.concat(JSON.parse(fs.readFileSync("data/valor-registro.json", "utf8")).picks || []); } catch {}
+            // Regla K en prueba: solo su cierre (10-130 min), no la cuota vigente.
+            try { marks = marks.concat((JSON.parse(fs.readFileSync("data/valor-k.json", "utf8")).picks || []).map((m) => ({ ...m, prob: null }))); } catch {}
             const now = Date.now();
             // Cierre (10-130 min) y cuota vigente de «Valor del día» (130 min a 24 h).
             const ids = new Set(marks.filter((m) => ["1x2", "dc", "dnb"].includes(m.market || "1x2")).filter((m) => {
@@ -73,12 +75,16 @@ jobs:
         env:
           CORTE: cierre
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Guardar cierres, vigentes, valor-hora y avisos
+      # Regla K en prueba (scripts/regla-k.mjs): con las cuotas de esta hora. Si falla, el cierre se guarda igual.
+      - if: steps.hay.outputs.n != '0'
+        run: npm run regla-k
+        continue-on-error: true
+      - name: Guardar cierres, vigentes, valor-hora, avisos y regla K
         if: steps.hay.outputs.n != '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json
+          git add data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json data/valor-k.json
           git diff --cached --quiet && exit 0
           git commit -m "Cuotas de cierre, vigentes y búsqueda de valor"
           for intento in 1 2 3; do

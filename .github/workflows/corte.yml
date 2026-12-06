@@ -43,6 +43,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CORTE: ${{ inputs.corte }}
           FORZAR: ${{ inputs.forzar && 'si' || 'no' }}
+      # Regla K en prueba (scripts/regla-k.mjs). Si falla, el corte se guarda igual.
+      - run: npm run regla-k
+        continue-on-error: true
       - name: Guardar /data
         if: always()
         run: |

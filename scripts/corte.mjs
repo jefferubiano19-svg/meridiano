@@ -1761,11 +1761,13 @@ async function cierre() {
   file.rule =
     "Cuotas 1X2 de las casas leídas entre 10 y 130 min antes del inicio de los partidos con marca de valor o de «Valor del día». Las escribe cierre.yml cada hora; queda la última lectura antes del inicio. Las de partidos con selección o marca se guardan siempre; las demás, 30 días (src/lib/football/cierres.ts).";
   const picks = readPicks();
-  const measured = new Set([...(registry.marks ?? []), ...picks].map((mark) => mark.matchId));
+  // La regla K en prueba (scripts/regla-k.mjs) se mide con los mismos cierres.
+  const kRows = readJsonOptional("valor-k.json", { picks: [] }).picks ?? [];
+  const measured = new Set([...(registry.marks ?? []), ...picks, ...kRows].map((mark) => mark.matchId));
   file.byMatch = keepClosings(file.byMatch ?? {}, measured, now);
   const targets = [
     ...new Map(
-      [...(registry.marks ?? []), ...picks]
+      [...(registry.marks ?? []), ...picks, ...kRows]
         .filter((mark) => ["1x2", "dc", "dnb"].includes(mark.market ?? "1x2"))
         .filter((mark) => {
           const left = Date.parse(mark.kickoff) - now;

@@ -151,6 +151,13 @@ registradas se siguen midiendo. (2) `cierres.json` guarda siempre los cierres de
 la medición pasó de 166 a 351 cierres. (3) Investigación del faltante del 1X2 (25 de 35 esperadas el 2 dic): con las
 cuotas de las 5 casas reconstruidas al momento de cada registro, la hipótesis «una casa atrasada» quedó refutada (las
 de casas en desacuerdo van 22 contra 21,9); no se cambia la regla (sería ajustarla a un subgrupo visto después).
+ (4) Regla K EN PRUEBA (`src/lib/football/regla-k.ts`, `scripts/regla-k.mjs` → `data/valor-k.json`; corre después
+del corte y del cierre de cada hora): Kaunitz, Zhong y Kreiner 2017 (arXiv 1710.02824), probabilidad = 1 / media de
+las cuotas de 3+ casas colombianas, selección si la mejor cuota supera 1 / (probabilidad − 0,05), quitando antes las
+filas de casa incoherentes (alguna probabilidad a más de 0,15 de la mediana de las demás). Backtest con el historial
+propio (10.717 partidos): +31,6 % en 66 antes del 15 nov y +27,3 % en 48 desde el 15 nov (64 ganadas contra 59,2
+esperadas; rangos con cero). Se mide aparte con `resultsOf` (sus partidos entran en los cierres); no manda correos, no
+toca «Valor del día» y no es para apostar hasta que su medición decida con la misma regla de 300/500.
 
 **Mis apuestas** (página `/mis-apuestas`, 11 nov 2026): el usuario anota sus apuestas reales (fecha, partido, mercado,
 selección, casa, cuota, monto, resultado, combinada). Solo en el navegador (`src/lib/store/mis-apuestas.ts`,

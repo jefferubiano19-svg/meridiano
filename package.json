@@ -12,6 +12,7 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "corte": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/corte.mjs",
+    "regla-k": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/regla-k.mjs",
     "test": "node --test 'scripts/**/*.test.mjs' && npm run test:football",
     "coverage": "mkdir -p coverage && node --experimental-strip-types --import ./scripts/register-ts.mjs --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info --test 'src/lib/football/*.test.ts' 'src/lib/store/*.test.ts' 'src/lib/*.test.ts'",
     "calidad": "bash scripts/calidad.sh",
