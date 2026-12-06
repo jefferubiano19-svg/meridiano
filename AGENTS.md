@@ -225,7 +225,7 @@ de acciones, commits pequeños que dicen por qué, qué y cómo se probó).
 - Pruebas: `src/lib/football/*.test.ts` y `src/lib/store/*.test.ts` (`npm run test:football`). «Mis apuestas» se prueba
   con `createBetStore(storage)` (guardado inyectable).
 - Compuerta: `npm run calidad` (`scripts/calidad.sh`: pruebas, cobertura LCOV de Node, crapper `--threshold 9.99` y
-  dryer 0,8 sobre `mercados.ts`, `valor.ts` y `mis-apuestas.ts`; herramientas en `.tools/` con commit fijado). La
+  dryer 0,8 sobre el núcleo y la lógica de las páginas (lista `CORE`); herramientas en `.tools/` con commit fijado). La
   corre `.github/workflows/calidad.yml` en cada push que toca el núcleo. Mutación (lenta, a mano):
   `npm run calidad:mutacion`. Mutantes que sobreviven y son equivalentes (no se matan): los bordes exactos +3 %, +15 %
   y 65 % (ninguna cuota real los da en número de máquina), empate local/visita en `favoritePick`, la probabilidad de
@@ -235,6 +235,11 @@ de acciones, commits pequeños que dicen por qué, qué y cómo se probó).
   los mismos archivos y correos. Cambios de comportamiento a propósito: «Mis apuestas» compara con la mínima a 2
   decimales como `/valor`; el valor al cierre del 1X2 usa el consenso normalizado como el registro (+4,29 % → +4,25 %
   en 205 cierres el 23 nov).
+- **Páginas** (6 dic 2026): las páginas de `src/routes` y `src/components` solo muestran; la lógica vive en módulos
+  puros con pruebas (`valor-page.ts`, `apuesta.ts`, `ficha.ts`, `combo-page.ts`, `rival-page.ts`, `agenda-page.ts`,
+  `modelo-page.ts`, `buscar-page.ts`, `cargar-page.ts`, `ligas-page.ts`, `riesgo-page.ts`, `texto.ts` y
+  `src/lib/store/mis-apuestas-resumen.ts`), todos en la compuerta. Ningún componente con complejidad 10 o más (eran
+  30); se borraron 14 componentes y 3 módulos que ninguna página usaba. Texto visible idéntico en 110 capturas.
 - **Revisión automática** (23 nov 2026): `buildReview` pasó de complejidad 156 a un ensamblador de 6; cada sección
   es una función pura (`cutsSummary`, `resultsOf`, `pickRuleV2Of`, `pickTiersOf`, `shadowsOf`, `calibrationOf`,
   `anomaliesOf`, `rivalGoalOf`…) con pruebas en `review.test.ts`. review.ts entero con CRAP < 10, sin duplicados,

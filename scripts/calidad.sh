@@ -18,6 +18,20 @@ CORE=(
   src/lib/football/cierres.ts
   src/lib/store/mis-apuestas.ts
   src/lib/share.ts
+  # Lógica de las páginas (bloque 6, 6 dic 2026): las páginas solo muestran.
+  src/lib/football/valor-page.ts
+  src/lib/football/apuesta.ts
+  src/lib/football/texto.ts
+  src/lib/football/ficha.ts
+  src/lib/football/combo-page.ts
+  src/lib/football/rival-page.ts
+  src/lib/football/agenda-page.ts
+  src/lib/football/modelo-page.ts
+  src/lib/football/buscar-page.ts
+  src/lib/football/cargar-page.ts
+  src/lib/football/ligas-page.ts
+  src/lib/football/riesgo-page.ts
+  src/lib/store/mis-apuestas-resumen.ts
 )
 # Revisadas por duplicados junto con el núcleo.
 DRY_ALSO=(src/lib/football/engine.ts)
