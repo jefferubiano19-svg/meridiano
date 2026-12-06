@@ -33,6 +33,26 @@ describe("Dixon-Coles de liga (dixon.json, ajuste del 4 oct 2026)", () => {
   });
 });
 
+describe("mínimo de 6 partidos por equipo en el modelo", () => {
+  const kickoff = Date.parse("2026-10-10T12:00:00Z");
+  it("con 5 partidos de un lado (Coventry) no hay Dixon-Coles ni Nivel A; con 6 (Cottbus y Heidenheim) sí", () => {
+    assert.equal(dixonLambda("Coventry City", "Arsenal", "epl"), null);
+    assert.equal(dixonLambda("Arsenal", "Coventry City", "epl"), null);
+    assert.equal(levelAForAgenda("Coventry City", "Arsenal", "ENGLAND: Premier League", kickoff), null);
+    assert.equal(levelAForAgenda("Arsenal", "Coventry City", "ENGLAND: Premier League", kickoff), null);
+    assert.equal(dixonLambda("Cottbus", "Heidenheim", "bundesliga2")?.lambdaHome, 3.1213828825256895);
+    assert.equal(levelAForAgenda("Cottbus", "Heidenheim", "GERMANY: 2. Bundesliga", kickoff)?.lambdaHome, 2.216516441262845);
+  });
+  it("si a un equipo le falta la fuerza de cierres (Coritiba), queda el Dixon-Coles solo", () => {
+    for (const [home, away] of [["Palmeiras", "Coritiba"], ["Coritiba", "Palmeiras"]]) {
+      const agenda = levelAForAgenda(home, away, "BRAZIL: Serie A Betano", kickoff);
+      const pure = dixonLambda(home, away, "brazil");
+      assert.equal(agenda?.lambdaHome, pure?.lambdaHome);
+      assert.equal(agenda?.lambdaAway, pure?.lambdaAway);
+    }
+  });
+});
+
 describe("liga de Flashscore → liga del modelo", () => {
   it("solo coincidencia exacta, con o sin fase, sin importar mayúsculas", () => {
     assert.equal(leagueForCompetition("ENGLAND: Premier League"), "epl");
