@@ -1,9 +1,9 @@
 import file from "../../../data/dixon.json";
 import homeFile from "../../../data/home-advantage.json";
 import strengthFile from "../../../data/market-strength.json";
-import { scoreboard } from "./engine";
+import { clampLambda, scoreboard } from "./engine";
 import { canonicalCompetition } from "./places";
-import type { RecentAnalysis } from "./recent-math";
+import { fairPrice, type RecentAnalysis } from "./recent-math";
 
 interface TeamRow {
   att: number;
@@ -47,33 +47,43 @@ export function dixonLambda(
     const home = findTeam(league, homeName);
     const away = findTeam(league, awayName);
     if (!home || !away || home.n < 6 || away.n < 6) continue;
-    const advantage = recentHome[id] ?? league.home;
-    const lambdaHome = Math.min(4, Math.max(0.2, Math.exp(home.att - away.def + advantage)));
-    const lambdaAway = Math.min(4, Math.max(0.2, Math.exp(away.att - home.def)));
-    return { lambdaHome, lambdaAway, rho: league.rho, leagueId: id };
+    return { ...dixonGoals(id, league, home, away), rho: league.rho, leagueId: id };
   }
   return null;
 }
 
-export function dixonRecent(homeName: string, awayName: string): RecentAnalysis | null {
-  const hit = dixonLambda(homeName, awayName);
-  if (!hit) return null;
-  const board = scoreboard(hit.lambdaHome, hit.lambdaAway, hit.rho);
-  const fair = (p: number) => Math.round((1 / Math.min(0.92, Math.max(0.035, p))) * 100) / 100;
+/** Goles esperados de Dixon-Coles: exp(ataque − defensa rival [+ ventaja de local reciente de la liga]), entre 0,20 y 4,00. */
+function dixonGoals(leagueId: string, league: LeagueRow, home: TeamRow, away: TeamRow): { lambdaHome: number; lambdaAway: number } {
+  const advantage = recentHome[leagueId] ?? league.home;
   return {
-    lambdaHome: hit.lambdaHome,
-    lambdaAway: hit.lambdaAway,
+    lambdaHome: clampLambda(Math.exp(home.att - away.def + advantage)),
+    lambdaAway: clampLambda(Math.exp(away.att - home.def)),
+  };
+}
+
+/** Tarjeta (1X2, goles, ambos marcan, marcador y cuotas justas) del marcador de Dixon-Coles con estos goles y rho. */
+function dixonCard(lambdaHome: number, lambdaAway: number, rho: number): Omit<RecentAnalysis, "level"> {
+  const board = scoreboard(lambdaHome, lambdaAway, rho);
+  return {
+    lambdaHome,
+    lambdaAway,
     p1x2: board.p1x2,
     pOver25: board.pOver25,
     pUnder25: 1 - board.pOver25,
     pBttsYes: board.pBttsYes,
     pBttsNo: 1 - board.pBttsYes,
-    mostLikely: board.topScores[0] ?? { hg: 0, ag: 0, p: 0 },
+    // El marcador tiene 121 celdas: siempre hay un más probable.
+    mostLikely: board.topScores[0],
     matrix: board.matrix,
-    fairHome: fair(board.p1x2.home),
-    fairDraw: fair(board.p1x2.draw),
-    fairAway: fair(board.p1x2.away),
+    fairHome: fairPrice(board.p1x2.home),
+    fairDraw: fairPrice(board.p1x2.draw),
+    fairAway: fairPrice(board.p1x2.away),
   };
+}
+
+export function dixonRecent(homeName: string, awayName: string): RecentAnalysis | null {
+  const hit = dixonLambda(homeName, awayName);
+  return hit ? dixonCard(hit.lambdaHome, hit.lambdaAway, hit.rho) : null;
 }
 
 /* ---------------------------------------------------------------------------
@@ -204,6 +214,28 @@ function strengthOf(leagueId: string, key: string, row: TeamRow) {
 
 const DIXON_ASOF_MS = Date.parse(`${(file as { asof?: string }).asof ?? "2026-10-04"}T00:00:00-05:00`);
 
+type Resolved = { key: string; row: TeamRow };
+
+/** Los dos equipos de la liga, distintos y con al menos 6 partidos en el modelo; si no, null. */
+function levelATeams(leagueId: string, homeName: string, awayName: string): [Resolved, Resolved] | null {
+  const home = resolveTeam(leagueId, homeName);
+  const away = resolveTeam(leagueId, awayName);
+  if (!home || !away || home.key === away.key || home.row.n < 6 || away.row.n < 6) return null;
+  return [home, away];
+}
+
+/** Mezcla con la fuerza de los cierres (peso 0,5), si los dos equipos la tienen. */
+function withStrength(leagueId: string, goals: { lambdaHome: number; lambdaAway: number }, home: Resolved, away: Resolved) {
+  const hs = strengthOf(leagueId, home.key, home.row);
+  const as = strengthOf(leagueId, away.key, away.row);
+  if (!hs || !as) return goals;
+  const w = strength.weight ?? 0.5;
+  return {
+    lambdaHome: goals.lambdaHome * (1 - w) + ((hs.homeFor + as.awayAgainst) / 2) * w,
+    lambdaAway: goals.lambdaAway * (1 - w) + ((as.awayFor + hs.homeAgainst) / 2) * w,
+  };
+}
+
 /**
  * Nivel A para un partido de la agenda: liga conectada, los dos equipos con al menos
  * 6 partidos en el modelo y partido posterior a la fecha de ajuste (sin mirar el futuro).
@@ -216,37 +248,10 @@ export function levelAForAgenda(
 ): (RecentAnalysis & { level: "A"; leagueId: string }) | null {
   if (!Number.isFinite(kickoffMs) || kickoffMs < DIXON_ASOF_MS) return null;
   const leagueId = leagueForCompetition(competition);
-  if (!leagueId) return null;
+  const teams = leagueId ? levelATeams(leagueId, homeName, awayName) : null;
+  if (!leagueId || !teams) return null;
   const league = data.leagues[leagueId];
-  const home = resolveTeam(leagueId, homeName);
-  const away = resolveTeam(leagueId, awayName);
-  if (!league || !home || !away || home.key === away.key || home.row.n < 6 || away.row.n < 6) return null;
-  const advantage = recentHome[leagueId] ?? league.home;
-  let lambdaHome = Math.min(4, Math.max(0.2, Math.exp(home.row.att - away.row.def + advantage)));
-  let lambdaAway = Math.min(4, Math.max(0.2, Math.exp(away.row.att - home.row.def)));
-  const hs = strengthOf(leagueId, home.key, home.row);
-  const as = strengthOf(leagueId, away.key, away.row);
-  if (hs && as) {
-    const w = strength.weight ?? 0.5;
-    lambdaHome = lambdaHome * (1 - w) + ((hs.homeFor + as.awayAgainst) / 2) * w;
-    lambdaAway = lambdaAway * (1 - w) + ((as.awayFor + hs.homeAgainst) / 2) * w;
-  }
-  const board = scoreboard(lambdaHome, lambdaAway, league.rho);
-  const fair = (p: number) => Math.round((1 / Math.min(0.92, Math.max(0.035, p))) * 100) / 100;
-  return {
-    level: "A",
-    leagueId,
-    lambdaHome,
-    lambdaAway,
-    p1x2: board.p1x2,
-    pOver25: board.pOver25,
-    pUnder25: 1 - board.pOver25,
-    pBttsYes: board.pBttsYes,
-    pBttsNo: 1 - board.pBttsYes,
-    mostLikely: board.topScores[0] ?? { hg: 0, ag: 0, p: 0 },
-    matrix: board.matrix,
-    fairHome: fair(board.p1x2.home),
-    fairDraw: fair(board.p1x2.draw),
-    fairAway: fair(board.p1x2.away),
-  };
+  const [home, away] = teams;
+  const goals = withStrength(leagueId, dixonGoals(leagueId, league, home.row, away.row), home, away);
+  return { level: "A", leagueId, ...dixonCard(goals.lambdaHome, goals.lambdaAway, league.rho) };
 }
