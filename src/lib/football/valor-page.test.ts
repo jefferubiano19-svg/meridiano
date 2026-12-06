@@ -87,19 +87,20 @@ describe("valorRows: qué selecciones salen", () => {
     assert.deepEqual(valorRows([match({ bestOdds: null })], NOW, "rank"), []);
   });
 
-  it("agrega doble oportunidad y empate no válido del corte", () => {
+  it("agrega empate no válido del corte; doble oportunidad ya no (regla del 6 dic 2026)", () => {
     const double = {
       readAt: "2026-11-22T12:41:00-05:00",
-      // 1X = 77 %: a 1,40 da +7,8 %. Empate no válido local: 0,5 × 1,50 + 0,27 − 1 = +2 % (no entra) / a 1,52 = +3 %.
+      // 1X = 77 %: a 1,40 daría +7,8 %, pero la doble oportunidad salió de «Valor del día».
+      // Empate no válido local: 0,5 × 1,60 + 0,27 − 1 = +7 %.
       dc: offers([1.4, 1.2, 1.5], [1.3, 1.2, 1.5], [1.3, 1.2, 1.5]),
       dnb: offers([1.6, 3], [1.5, 3], [1.5, 3]),
     };
     const rows = valorRows([match({ double })], NOW, "rank");
     const kinds = rows.map((row) => `${row.pick.market}-${row.pick.outcomeIndex}`).sort();
-    assert.deepEqual(kinds, ["1x2-0", "dc-0", "dnb-0"]);
+    assert.deepEqual(kinds, ["1x2-0", "dnb-0"]);
     const dnb = rows.find((row) => row.pick.market === "dnb")!;
     assert.equal(dnb.pick.pDraw, 0.27);
-    assert.equal(sameMatchCount(rows, dnb), 3);
+    assert.equal(sameMatchCount(rows, dnb), 2);
   });
 
   it("ordena por probabilidad (empate: primero el que empieza antes) y «Por hora» por inicio", () => {
