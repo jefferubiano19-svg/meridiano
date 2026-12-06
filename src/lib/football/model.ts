@@ -6,6 +6,7 @@ import contextFile from "../../../data/match-context.json";
 import { findBook, BOOK_FETCHED_AT, type BookQuote } from "./books";
 import { dixonLambda } from "./dixon";
 import { confidenceFrom, scoreboard, shin, valueCall, type Adjustment } from "./engine";
+import { fairPrice } from "./recent-math";
 import { expectedGoals, thinSample, xgRates, type GoalsInput, type Prematch } from "./fixture-goals";
 import type { Fixture, MarketKey, MarketOdds, MarketQuote, MatchAnalysis, Team, ThreeWay } from "./types";
 
@@ -34,26 +35,21 @@ const CONTEXT = (contextFile as { byFixture: Record<string, Prematch> }).byFixtu
 /** Selecciones y Champions: entra el ajuste acotado por Elo y lo dice la razón del Elo. */
 const ELO_TILT_LEAGUES = new Set(["selecciones", "ucl"]);
 
-function toOdds(p: number): number {
-  const clamped = Math.min(0.92, Math.max(0.035, p));
-  return Math.round((1 / clamped) * 100) / 100;
-}
-
 export function fairFrom(p1x2: ThreeWay, pOver25: number, pBttsYes: number): MarketOdds {
   const settled = Math.max(0.08, p1x2.home + p1x2.away);
   return {
-    home: toOdds(p1x2.home),
-    draw: toOdds(p1x2.draw),
-    away: toOdds(p1x2.away),
-    over25: toOdds(pOver25),
-    under25: toOdds(1 - pOver25),
-    bttsYes: toOdds(pBttsYes),
-    bttsNo: toOdds(1 - pBttsYes),
-    dc1x: toOdds(p1x2.home + p1x2.draw),
-    dc12: toOdds(p1x2.home + p1x2.away),
-    dcx2: toOdds(p1x2.draw + p1x2.away),
-    dnbHome: toOdds(p1x2.home / settled),
-    dnbAway: toOdds(p1x2.away / settled),
+    home: fairPrice(p1x2.home),
+    draw: fairPrice(p1x2.draw),
+    away: fairPrice(p1x2.away),
+    over25: fairPrice(pOver25),
+    under25: fairPrice(1 - pOver25),
+    bttsYes: fairPrice(pBttsYes),
+    bttsNo: fairPrice(1 - pBttsYes),
+    dc1x: fairPrice(p1x2.home + p1x2.draw),
+    dc12: fairPrice(p1x2.home + p1x2.away),
+    dcx2: fairPrice(p1x2.draw + p1x2.away),
+    dnbHome: fairPrice(p1x2.home / settled),
+    dnbAway: fairPrice(p1x2.away / settled),
   };
 }
 

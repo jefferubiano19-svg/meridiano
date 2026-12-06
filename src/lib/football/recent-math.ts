@@ -1,4 +1,7 @@
+import { anyScore, awayWin, bothScore, drawn, homeWin, massWhere, overTwo, scoreCells, shown } from "./score-cells";
 import type { ScoreCell, ThreeWay } from "./types";
+
+export { dixonColes } from "./score-cells";
 
 export interface RecentAnalysis {
   /** "A": Dixon-Coles de la liga. "B": tabla de la temporada más resultados nuevos. "C": goles recientes. */
@@ -20,7 +23,6 @@ export interface RecentAnalysis {
 /** Ancla fija. No se estima con estos partidos: estimarla ahí sería el sobreajuste. */
 const PRIOR_GOALS = 1.25;
 const PRIOR_MATCHES = 8;
-const RHO = -0.08;
 const XI = Math.log(2) / 120;
 const DAY_MS = 86_400_000;
 
@@ -29,59 +31,30 @@ export function shrinkRate(observed: number, games: number, prior = PRIOR_GOALS,
   return (games * observed + strength * prior) / (games + strength);
 }
 
-/** Corrección fija de marcadores bajos. Rho no se ajusta a la muestra. */
-export function dixonColes(hg: number, ag: number, lambdaHome: number, lambdaAway: number, rho = RHO): number {
-  if (hg === 0 && ag === 0) return Math.max(0, 1 - lambdaHome * lambdaAway * rho);
-  if (hg === 1 && ag === 0) return Math.max(0, 1 + lambdaAway * rho);
-  if (hg === 0 && ag === 1) return Math.max(0, 1 + lambdaHome * rho);
-  if (hg === 1 && ag === 1) return Math.max(0, 1 - rho);
-  return 1;
-}
-
-function poisson(k: number, lambda: number): number {
-  if (lambda <= 0) return k === 0 ? 1 : 0;
-  let term = Math.exp(-lambda);
-  for (let i = 1; i <= k; i += 1) term *= lambda / i;
-  return term;
-}
-
-function fair(p: number): number {
+/** Cuota justa de una probabilidad: inverso con tope 0,035–0,92, a dos decimales (1,09 a 28,57). */
+export function fairPrice(p: number): number {
   const clamped = Math.min(0.92, Math.max(0.035, p));
   return Math.round((1 / clamped) * 100) / 100;
 }
 
-function finish(lambdaHome: number, lambdaAway: number): RecentAnalysis | null {
-  let pHome = 0;
-  let pDraw = 0;
-  let pAway = 0;
-  let pOver25 = 0;
-  let pBttsYes = 0;
-  let mass = 0;
+/** El primer marcador con la mayor probabilidad (en el orden de las celdas). */
+function mostLikely(cells: ScoreCell[]): ScoreCell {
   let most: ScoreCell = { hg: 0, ag: 0, p: 0 };
-  const matrix: ScoreCell[] = [];
-  for (let hg = 0; hg <= 10; hg += 1) {
-    for (let ag = 0; ag <= 10; ag += 1) {
-      const p = poisson(hg, lambdaHome) * poisson(ag, lambdaAway) * dixonColes(hg, ag, lambdaHome, lambdaAway);
-      mass += p;
-      if (hg > ag) pHome += p;
-      else if (hg === ag) pDraw += p;
-      else pAway += p;
-      if (hg + ag >= 3) pOver25 += p;
-      if (hg > 0 && ag > 0) pBttsYes += p;
-      if (p > most.p) most = { hg, ag, p };
-      if (hg <= 6 && ag <= 6) matrix.push({ hg, ag, p });
-    }
-  }
+  for (const cell of cells) if (cell.p > most.p) most = cell;
+  return most;
+}
+
+/** Tarjeta (1X2, goles, ambos marcan, marcador) del marcador con rho −0,08, normalizado por su masa. */
+function finish(lambdaHome: number, lambdaAway: number): RecentAnalysis | null {
+  const cells = scoreCells(lambdaHome, lambdaAway);
+  const mass = massWhere(cells, anyScore);
   if (mass <= 0) return null;
-  pHome /= mass;
-  pDraw /= mass;
-  pAway /= mass;
-  pOver25 /= mass;
-  pBttsYes /= mass;
-  most = { ...most, p: most.p / mass };
-  matrix.forEach((cell) => {
-    cell.p /= mass;
-  });
+  const pHome = massWhere(cells, homeWin) / mass;
+  const pDraw = massWhere(cells, drawn) / mass;
+  const pAway = massWhere(cells, awayWin) / mass;
+  const pOver25 = massWhere(cells, overTwo) / mass;
+  const pBttsYes = massWhere(cells, bothScore) / mass;
+  const most = mostLikely(cells);
   return {
     lambdaHome,
     lambdaAway,
@@ -90,11 +63,11 @@ function finish(lambdaHome: number, lambdaAway: number): RecentAnalysis | null {
     pUnder25: 1 - pOver25,
     pBttsYes,
     pBttsNo: 1 - pBttsYes,
-    mostLikely: most,
-    matrix,
-    fairHome: fair(pHome),
-    fairDraw: fair(pDraw),
-    fairAway: fair(pAway),
+    mostLikely: { ...most, p: most.p / mass },
+    matrix: cells.filter(shown).map((cell) => ({ ...cell, p: cell.p / mass })),
+    fairHome: fairPrice(pHome),
+    fairDraw: fairPrice(pDraw),
+    fairAway: fairPrice(pAway),
   };
 }
 
@@ -102,11 +75,10 @@ function ratesOf(
   games: { ts: number | null; goalsFor: number; goalsAgainst: number }[],
   kickoffMs: number,
   prior: number,
-): { attack: number; defense: number; n: number } | null {
+): { attack: number; defense: number } | null {
   let mass = 0;
   let gf = 0;
   let ga = 0;
-  let n = 0;
   for (const game of games) {
     if (game.ts == null) continue;
     const ms = game.ts > 1e12 ? game.ts : game.ts * 1000;
@@ -116,13 +88,12 @@ function ratesOf(
     mass += weight;
     gf += weight * game.goalsFor;
     ga += weight * game.goalsAgainst;
-    n += 1;
   }
-  if (n < 1 || mass <= 0) return null;
+  // Sin partidos con fecha anterior al inicio la masa es 0 (cada peso es positivo).
+  if (mass <= 0) return null;
   return {
     attack: shrinkRate(gf / mass, mass, prior, 8),
     defense: shrinkRate(ga / mass, mass, prior, 8),
-    n,
   };
 }
 
