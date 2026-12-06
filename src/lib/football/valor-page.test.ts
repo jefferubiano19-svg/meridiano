@@ -258,6 +258,7 @@ describe("textos de cada tarjeta", () => {
     assert.equal(housesRead(dcRow), 2);
     assert.equal(housesRead({ ...dcRow, pick: { ...row.pick, market: "dnb" } }), 1);
     assert.equal(housesRead({ ...dcRow, match: match() }), "—");
+    assert.equal(housesRead({ ...dcRow, match: match(), pick: { ...row.pick, market: "dnb" } }), "—");
     assert.equal(housesRead({ ...dcRow, match: match({ double: { readAt: null, dc: [], dnb: [] } }) }), 0);
     assert.equal(housesRead({ ...row, match: match({ bestOdds: { ...match().bestOdds!, houses: 0 } }) }), 0);
   });
