@@ -27,13 +27,24 @@ export const CONSENSUS_WEIGHT = 1;
 
 export type OddsCell = { text: string; withdrawn: boolean };
 export type OddsRow = { house: string; cells: OddsCell[] };
-type OddsMatch = {
+export type OddsMatch = {
   id: string;
   readAtBogota: string | null;
   markets: { "1X2"?: OddsRow[]; overUnder?: OddsRow[]; btts?: OddsRow[] };
 };
 
 const matches = (oddsFile as { matches: OddsMatch[] }).matches;
+
+/** Lo leído de un partido: su fila de la pestaña Cuotas (combo-odds.json) y su cuota de Wplay de la Lista. */
+export interface MarketInput {
+  match: OddsMatch | undefined;
+  lite: WplayRow | undefined;
+}
+
+/** Lectura guardada de un partido por su id. Toda la matemática de abajo trabaja sobre esta entrada. */
+function inputOf(matchId: string): MarketInput {
+  return { match: matches.find((item) => item.id === matchId), lite: WPLAY[matchId] };
+}
 
 export interface BookPrice {
   house: string;
@@ -102,8 +113,7 @@ export function bookPrice(row: OddsRow): BookPrice | null {
   return fair ? { house: row.house, home, draw, away, fair } : null;
 }
 
-function booksOf(matchId: string): { rows: BookPrice[]; readAt: string | null } {
-  const match = matches.find((item) => item.id === matchId);
+function booksOf(match: OddsMatch | undefined): { rows: BookPrice[]; readAt: string | null } {
   if (!match) return { rows: [], readAt: null };
   const rows = (match.markets["1X2"] ?? []).map(bookPrice).filter((row): row is BookPrice => row != null);
   return { rows, readAt: match.readAtBogota };
@@ -190,8 +200,7 @@ export function ladderTotal(lines: { line: number; over: number }[]): number {
 }
 
 /** Goles que implica la escalera de Wplay, con 3 líneas o más. */
-function marketTotal(matchId: string): number | null {
-  const match = matches.find((item) => item.id === matchId);
+function marketTotal(match: OddsMatch | undefined): number | null {
   const lines = ladderOf(match?.markets.overUnder ?? []);
   return lines.length < 3 ? null : ladderTotal(lines);
 }
@@ -206,17 +215,17 @@ interface MarketRead {
 }
 
 /** Mercado del partido: consenso de 3+ casas o, si no hay, Wplay de la Lista. */
-function marketRead(matchId: string): MarketRead {
-  const { rows, readAt } = booksOf(matchId);
+function marketRead(input: MarketInput): MarketRead {
+  const { rows, readAt } = booksOf(input.match);
   const consensus = consensusOf(rows);
-  const wplay = consensus ? null : wplayFair(WPLAY[matchId]);
+  const wplay = consensus ? null : wplayFair(input.lite);
   return { rows, readAt, consensus, wplay, market: consensus ?? wplay };
 }
 
 /** Hora de lectura del mercado usado: la de la pestaña Cuotas, o la de Wplay si el mercado es Wplay. */
-function marketReadAt(read: MarketRead, matchId: string): string | null {
+function marketReadAt(read: MarketRead, lite: WplayRow | undefined): string | null {
   if (read.consensus || !read.wplay) return read.readAt;
-  return WPLAY[matchId]?.readAt ?? null;
+  return lite?.readAt ?? null;
 }
 
 function marketSource(read: MarketRead): Publication["marketSource"] {
@@ -249,7 +258,11 @@ export function reviewNote(gap: number, implied: number | null, modelTotal: numb
  * Sin ninguno de los dos, queda el modelo.
  */
 export function publication(matchId: string, model: ThreeWay, modelTotal?: number | null): Publication {
-  const read = marketRead(matchId);
+  return publicationOf(inputOf(matchId), model, modelTotal);
+}
+
+export function publicationOf(input: MarketInput, model: ThreeWay, modelTotal?: number | null): Publication {
+  const read = marketRead(input);
   const weight = read.consensus ? CONSENSUS_WEIGHT : read.wplay ? MARKET_WEIGHT : 0;
   // El aviso "revisar" solo se calcula contra el consenso de 3+ casas, como antes.
   const gap = read.consensus ? largestGap(model, read.consensus) : 0;
@@ -258,13 +271,13 @@ export function publication(matchId: string, model: ThreeWay, modelTotal?: numbe
     consensus: read.consensus,
     published: read.market ? blendMarket(model, read.market, weight) : model,
     books: read.rows.length,
-    readAt: marketReadAt(read, matchId),
+    readAt: marketReadAt(read, input.lite),
     weight,
     marketSource: marketSource(read),
     market: read.market,
     gap,
     values: bookValues(read.rows),
-    review: reviewNote(gap, marketTotal(matchId), modelTotal),
+    review: reviewNote(gap, marketTotal(input.match), modelTotal),
   };
 }
 
@@ -273,14 +286,18 @@ export function publication(matchId: string, model: ThreeWay, modelTotal?: numbe
  * Es la mejor probabilidad disponible para ese partido; no hay modelo que mezclar.
  */
 export function marketOnly(matchId: string): Publication | null {
-  const read = marketRead(matchId);
+  return marketOnlyOf(inputOf(matchId));
+}
+
+export function marketOnlyOf(input: MarketInput): Publication | null {
+  const read = marketRead(input);
   if (!read.market) return null;
   return {
     model: read.market,
     consensus: read.consensus,
     published: read.market,
     books: read.rows.length,
-    readAt: marketReadAt(read, matchId),
+    readAt: marketReadAt(read, input.lite),
     weight: 1,
     marketSource: marketSource(read),
     market: read.market,
@@ -310,9 +327,13 @@ function houseName(house: string): string {
  * No cambia ninguna probabilidad: solo dice dónde se paga más. Requiere 2 o más casas.
  */
 export function bestOdds(matchId: string): BestOdds | null {
-  const { rows, readAt } = booksOf(matchId);
+  return bestOddsOf(inputOf(matchId));
+}
+
+export function bestOddsOf(input: MarketInput): BestOdds | null {
+  const { rows, readAt } = booksOf(input.match);
   const offers = rows.map((row) => ({ house: houseName(row.house), prices: [row.home, row.draw, row.away] }));
-  const lite = WPLAY[matchId];
+  const lite = input.lite;
   const extra = liteOffer(lite, rows);
   if (extra) offers.push(extra);
   if (offers.length < 2) return null;
@@ -337,8 +358,9 @@ export function liteOffer(lite: WplayRow | undefined, rows: BookPrice[]): { hous
 
 /** true si hay cuotas de mercado para el partido (3+ casas o Wplay): es decir, una casa lo ofrece. */
 export function hasMarketOdds(matchId: string): boolean {
-  if (WPLAY[matchId]) return true;
-  return booksOf(matchId).rows.length > 0;
+  const input = inputOf(matchId);
+  if (input.lite) return true;
+  return booksOf(input.match).rows.length > 0;
 }
 
 export function fairOf(p: number): number {
@@ -357,7 +379,7 @@ interface GoalMarkets {
 }
 
 /** Goles, más/menos y ambos marcan: los del Elo de selecciones si el partido lo tiene; si no, los del modelo. */
-function goalMarkets(analysis: GoalMarkets, nation: NationModel | null): GoalMarkets {
+export function goalMarkets(analysis: GoalMarkets, nation: NationModel | null): GoalMarkets {
   if (!nation) {
     const { lambdaHome, lambdaAway, pOver25, pUnder25, pBttsYes, pBttsNo } = analysis;
     return { lambdaHome, lambdaAway, pOver25, pUnder25, pBttsYes, pBttsNo };
@@ -385,7 +407,7 @@ const SIDE_NAME = { home: "local", draw: "empate", away: "visita" } as const;
 type ValueView = Pick<MatchAnalysis, "valueFlag" | "valueSide" | "valueGap" | "valueNote">;
 
 /** Marca de la ficha: revisar si el modelo y el consenso difieren más de 10 puntos; si no, valor de una casa (antes del inicio). */
-function valueView(pub: Publication, open: boolean, analysis: MatchAnalysis): ValueView {
+export function valueView(pub: Publication, open: boolean, analysis: MatchAnalysis): ValueView {
   if (pub.gap > 0.1) {
     return {
       valueFlag: "revisar",
@@ -412,7 +434,7 @@ function valueView(pub: Publication, open: boolean, analysis: MatchAnalysis): Va
 }
 
 /** Abierto: sin hora, o faltan más de 10 minutos para el inicio. */
-function openAt(kickoff: string | undefined): boolean {
+export function openAt(kickoff: string | undefined): boolean {
   return !kickoff || Date.parse(kickoff) - Date.now() > 10 * 60 * 1000;
 }
 

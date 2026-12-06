@@ -2,24 +2,30 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
   bestOdds,
+  bestOddsOf,
   blendMarket,
   bookPrice,
   fairOf,
+  goalMarkets,
   hasMarketOdds,
   ladderOf,
   ladderTotal,
   liteOffer,
   marketOnly,
+  marketOnlyOf,
+  openAt,
   presentAnalysis,
   presentRecent,
   publication,
+  publicationOf,
   reviewNote,
+  valueView,
   wplayFair,
   type BookPrice,
+  type MarketInput,
   type OddsRow,
+  type Publication,
 } from "./publish";
-import { AGENDA } from "./agenda";
-import { nationForMatch } from "./nations";
 import { getAnalysis } from "./model";
 import { FIXTURES } from "./fixtures";
 import { fromLambdas } from "./recent-math";
@@ -32,39 +38,95 @@ const row = (house: string, texts: string[], withdrawn: boolean[] = []): OddsRow
   cells: texts.map((text, i) => ({ text, withdrawn: withdrawn[i] ?? false })),
 });
 
-describe("probabilidad publicada (partidos reales del corte del 16 nov)", () => {
+
+/** Lectura inventada de un partido (las pruebas no dependen de lo que el corte escribe en data/). */
+function input(rows: OddsRow[], lite?: { odds: number[]; readAt: string }, overUnder?: OddsRow[]): MarketInput {
+  return {
+    match: rows.length || overUnder ? { id: "p", readAtBogota: "2026-11-16T13:00:00-05:00", markets: { "1X2": rows, overUnder } } : undefined,
+    lite,
+  };
+}
+const odds = (house: string, home: number, draw: number, away: number) => row(house, [home, draw, away].map(String));
+/** Consenso de tres casas con el visitante favorito (lejos del modelo). */
+const AWAY_FAVOURITE = [odds("Wplay.co", 3.1, 3.5, 2.2), odds("Betano.co", 3, 3.4, 2.3), odds("Betplay", 2.95, 3.6, 2.25)];
+/** Cuatro casas parecidas al modelo; Stake paga de más al local. */
+const FOUR = [
+  odds("Wplay.co", 2.25, 3.4, 3.3),
+  odds("Betano.co", 2.3, 3.35, 3.2),
+  odds("Bwin.co", 2.2, 3.5, 3.3),
+  odds("Stake.latam", 2.5, 3.3, 3.1),
+];
+
+describe("probabilidad publicada", () => {
   it("con 3+ casas se publica el consenso solo (peso 1) y avisa si el modelo se aleja más de 10 puntos", () => {
-    const pub = publication("dngkCqFs", MODEL, 2.6);
+    const pub = publicationOf(input(AWAY_FAVOURITE), MODEL, 2.6);
     assert.equal(pub.marketSource, "consenso");
     assert.equal(pub.weight, 1);
     assert.equal(pub.books, 3);
     assert.deepEqual(pub.published, pub.consensus);
-    near(pub.published.away, 0.4262013982367982);
-    near(pub.gap, 0.14620139823679817);
+    assert.deepEqual(pub.market, pub.consensus);
+    assert.ok(pub.gap > 0.1);
     assert.equal(pub.review, "Revisar: el modelo y el consenso difieren más de 10 puntos.");
-    assert.equal(pub.readAt, "2026-11-16T17:18:22-05:00");
+    assert.equal(pub.readAt, "2026-11-16T13:00:00-05:00");
   });
-  it("con 4 casas y una que paga 4,7 % sobre las demás: marca de valor en esa casa", () => {
-    const pub = publication("S8QIRNX7", MODEL);
+  it("con 4 casas el consenso es la mediana (promedio de las dos del medio) y una casa que paga de más marca valor", () => {
+    const pub = publicationOf(input(FOUR), MODEL);
     assert.equal(pub.review, null);
-    assert.equal(pub.values.length, 1);
-    // Cuatro casas: la mediana es el promedio de las dos del medio.
-    assert.deepEqual(pub.published, { home: 0.3969928319748286, draw: 0.2593871657713497, away: 0.3436200022538218 });
-    assert.equal(pub.values[0].house, "Stake.latam");
-    assert.equal(pub.values[0].side, "home");
-    near(pub.values[0].ev, 0.046699239860247044);
+    const fair = FOUR.map((item) => bookPrice(item)!.fair.home).sort((a, b) => a - b);
+    const draws = FOUR.map((item) => bookPrice(item)!.fair.draw).sort((a, b) => a - b);
+    const aways = FOUR.map((item) => bookPrice(item)!.fair.away).sort((a, b) => a - b);
+    const mid = (v: number[]) => (v[1] + v[2]) / 2;
+    const total = mid(fair) + mid(draws) + mid(aways);
+    near(pub.published.home, mid(fair) / total);
+    assert.deepEqual(pub.values.map((mark) => [mark.house, mark.side, mark.odds]), [["Stake.latam", "home", 2.5]]);
+    assert.ok(pub.values[0].ev >= 0.03 && pub.values[0].ev <= 0.15);
   });
   it("dos casas con valor en el mismo lado: primero la de más valor", () => {
-    const pub = publication("YTZZZsM7", MODEL);
-    assert.deepEqual(pub.values.map((mark) => [mark.house, mark.odds]), [["Betplay", 3.3], ["Stake.latam", 3.2]]);
+    const rows = [...FOUR.slice(0, 3), odds("Stake.latam", 2.5, 3.3, 3.1), odds("Betplay", 2.55, 3.3, 3.1)];
+    const pub = publicationOf(input(rows), MODEL);
+    assert.deepEqual(pub.values.map((mark) => mark.house), ["Betplay", "Stake.latam"]);
+    assert.ok(pub.values[0].ev > pub.values[1].ev);
   });
-  it("con menos de 3 casas y sin Wplay de la Lista queda el modelo", () => {
-    const pub = publication("Gxw4a13T", MODEL);
+  it("si las casas marcan valor en resultados distintos, los datos se contradicen y no hay marca", () => {
+    const rows = [...FOUR.slice(0, 3), odds("Stake.latam", 2.5, 3.3, 3.1), odds("Betplay", 2.25, 3.4, 3.7)];
+    assert.deepEqual(publicationOf(input(rows), MODEL).values, []);
+  });
+  it("con menos de 3 casas y Wplay de la Lista: 80 % Wplay sin margen y 20 % modelo, con la hora de Wplay", () => {
+    const lite = { odds: [2.1, 3.3, 3.6], readAt: "2026-11-16T09:00:00-05:00" };
+    const pub = publicationOf(input(FOUR.slice(0, 2), lite), MODEL);
+    assert.equal(pub.marketSource, "wplay");
+    assert.equal(pub.weight, 0.8);
+    assert.equal(pub.consensus, null);
+    assert.deepEqual(pub.market, wplayFair(lite));
+    assert.deepEqual(pub.published, blendMarket(MODEL, wplayFair(lite)!, 0.8));
+    assert.equal(pub.readAt, "2026-11-16T09:00:00-05:00");
+    assert.equal(pub.books, 2);
+    assert.equal(pub.gap, 0, "el aviso de 10 puntos solo se mide contra el consenso");
+    const only = marketOnlyOf(input([], lite));
+    assert.equal(only?.marketSource, "wplay");
+    assert.equal(only?.readAt, lite.readAt);
+    assert.equal(only?.weight, 1);
+  });
+  it("con 3+ casas manda el consenso aunque haya Wplay de la Lista", () => {
+    const lite = { odds: [2.1, 3.3, 3.6], readAt: "x" };
+    const pub = publicationOf(input(AWAY_FAVOURITE, lite), MODEL);
+    assert.equal(pub.marketSource, "consenso");
+    assert.equal(pub.readAt, "2026-11-16T13:00:00-05:00");
+  });
+  it("con menos de 3 casas y sin Wplay queda el modelo (con la hora de la pestaña)", () => {
+    const pub = publicationOf(input(FOUR.slice(0, 2)), MODEL);
     assert.equal(pub.marketSource, null);
     assert.equal(pub.weight, 0);
     assert.deepEqual(pub.published, MODEL);
     assert.equal(pub.books, 2);
-    assert.equal(pub.gap, 0);
+    assert.equal(pub.readAt, "2026-11-16T13:00:00-05:00");
+    assert.equal(marketOnlyOf(input(FOUR.slice(0, 2))), null);
+  });
+  it("la escalera de goles de Wplay entra en el aviso de revisar", () => {
+    const ladder = [0.5, 1.5, 2.5].map((line) => row("Wplay.co", [String(line), "1.9", "1.9"]));
+    const pub = publicationOf(input(FOUR, undefined, ladder), MODEL, 5);
+    assert.match(pub.review ?? "", /^Revisar: los goles del modelo \(5\.00\) y los de la escalera de Wplay/);
+    assert.equal(publicationOf(input(FOUR, undefined, ladder.slice(0, 2)), MODEL, 5).review, null, "menos de 3 líneas: sin total");
   });
   it("partido sin cuotas: el modelo, sin casas ni hora", () => {
     assert.deepEqual(publication("no-existe", MODEL), {
@@ -85,38 +147,37 @@ describe("probabilidad publicada (partidos reales del corte del 16 nov)", () => 
     assert.equal(hasMarketOdds("no-existe"), false);
   });
   it("Nivel M: sin modelo, con consenso se publica el mercado solo", () => {
-    const only = marketOnly("dngkCqFs");
+    const only = marketOnlyOf(input(AWAY_FAVOURITE));
     assert.ok(only);
     assert.equal(only.marketSource, "consenso");
     assert.deepEqual(only.model, only.consensus);
     assert.equal(only.gap, 0);
     assert.equal(only.review, null);
     assert.equal(only.weight, 1);
-    assert.equal(marketOnly("Gxw4a13T"), null);
+    assert.equal(only.readAt, "2026-11-16T13:00:00-05:00");
   });
-  it("en todos los partidos con cuotas la publicada suma 1", () => {
-    for (const id of ["dngkCqFs", "U7g5bUNa", "YgNbVTho", "S8QIRNX7", "Gxw4a13T"]) {
-      near(sum(publication(id, MODEL).published), 1, 1e-12);
-    }
+  it("la publicada suma 1", () => {
+    for (const rows of [AWAY_FAVOURITE, FOUR]) near(sum(publicationOf(input(rows), MODEL).published), 1, 1e-12);
   });
 });
 
 describe("mejor cuota", () => {
-  it("toma la casa que más paga en cada resultado y dice el margen que queda", () => {
-    const best = bestOdds("dngkCqFs");
+  it("toma la casa que más paga en cada resultado (en empate, la primera leída) y dice el margen que queda", () => {
+    const best = bestOddsOf(input([...AWAY_FAVOURITE, odds("Stake.latam", 2.9, 3.6, 2.2)]));
     assert.deepEqual(best, {
-      home: { house: "Betplay", odds: 2.95 },
-      draw: { house: "Betano", odds: 3.4 },
-      away: { house: "Wplay", odds: 2.2 },
-      houses: 3,
-      margin: 1 / 2.95 + 1 / 3.4 + 1 / 2.2 - 1,
-      readAt: "2026-11-16T17:18:22-05:00",
+      home: { house: "Wplay", odds: 3.1 },
+      draw: { house: "Betplay", odds: 3.6 },
+      away: { house: "Betano", odds: 2.3 },
+      houses: 4,
+      margin: 1 / 3.1 + 1 / 3.6 + 1 / 2.3 - 1,
+      readAt: "2026-11-16T13:00:00-05:00",
     });
-    assert.equal(bestOdds("Gxw4a13T")?.houses, 2);
-    // Wplay y Stake pagan 3,90 el empate: queda la primera leída.
-    assert.deepEqual(bestOdds("EJo6seyf")?.draw, { house: "Wplay", odds: 3.9 });
-    assert.equal(bestOdds("QmUPitMb"), null, "con una sola casa no hay comparación");
-    assert.equal(hasMarketOdds("QmUPitMb"), true);
+    assert.equal(bestOddsOf(input(FOUR.slice(0, 1))), null, "con una sola casa no hay comparación");
+    const lite = { odds: [2.4, 3.1, 3.0], readAt: "2026-11-16T08:00:00-05:00" };
+    const withLite = bestOddsOf(input([FOUR[1]], lite));
+    assert.equal(withLite?.houses, 2);
+    assert.deepEqual(withLite?.home, { house: "Wplay", odds: 2.4 });
+    assert.equal(bestOddsOf(input([], lite)), null, "la Lista sola no alcanza");
   });
   it("la cuota de Wplay de la Lista solo completa con menos de 2 casas, ninguna Wplay y las tres cuotas > 1", () => {
     const lite = { odds: [2.1, 3.3, 3.5], readAt: "2026-11-16T10:00:00-05:00" };
@@ -234,65 +295,66 @@ describe("mezcla en log-odds", () => {
   });
 });
 
-describe("lo que muestra la ficha (presentAnalysis / presentRecent)", () => {
+describe("lo que muestra la ficha", () => {
   const analysis = getAnalysis(FIXTURES[0]);
-  it("con consenso y una casa con valor, antes del inicio: marca de valor con la casa y el lado", () => {
-    const shown = presentAnalysis("S8QIRNX7", analysis);
-    assert.equal(shown.valueFlag, "valor");
-    assert.equal(shown.valueSide, "home");
-    near(shown.valueGap ?? 0, 0.046699239860247044);
-    assert.equal(shown.valueNote, "Valor en Stake.latam, local, cuota 2.60: 4.7% sobre el consenso de las otras casas. No es una recomendación.");
-    assert.deepEqual(shown.modelPure, analysis.p1x2);
-    assert.equal(shown.fair.home, fairOf(shown.p1x2.home));
-    assert.equal(shown.fair.over25, analysis.fair.over25);
+  const pub = (over: Partial<Publication>): Publication => ({ ...publicationOf(input(FOUR), MODEL), ...over });
+  it("con una casa con valor, antes del inicio: marca de valor con la casa y el lado", () => {
+    const view = valueView(pub({}), true, analysis);
+    assert.equal(view.valueFlag, "valor");
+    assert.equal(view.valueSide, "home");
+    assert.match(view.valueNote ?? "", /^Valor en Stake\.latam, local, cuota 2\.50: \d+\.\d% sobre el consenso de las otras casas\. No es una recomendación\.$/);
+    const draw = { house: "Betano.co", side: "draw" as const, odds: 3.9, ev: 0.05 };
+    assert.match(valueView(pub({ values: [draw] }), true, analysis).valueNote ?? "", /, empate, cuota 3\.90: 5\.0%/);
+    const away = { ...draw, side: "away" as const };
+    assert.match(valueView(pub({ values: [away] }), true, analysis).valueNote ?? "", /, visita, /);
   });
-  it("a 10 minutos o menos del inicio ya no marca valor", () => {
-    const soon = new Date(Date.now() + 9 * 60 * 1000).toISOString();
-    const shown = presentAnalysis("S8QIRNX7", analysis, soon);
-    assert.notEqual(shown.valueFlag, "valor");
-    assert.equal(shown.valueNote, null);
-    assert.equal(presentAnalysis("S8QIRNX7", analysis, "2099-01-01T00:00:00Z").valueFlag, "valor");
+  it("después del cierre (o a 10 minutos del inicio) ya no marca valor", () => {
+    const view = valueView(pub({}), false, analysis);
+    assert.equal(view.valueFlag, analysis.valueFlag);
+    assert.equal(view.valueGap, analysis.valueGap);
+    assert.equal(view.valueNote, null);
+    assert.equal(openAt(undefined), true);
+    assert.equal(openAt(new Date(Date.now() + 9 * 60 * 1000).toISOString()), false);
+    assert.equal(openAt(new Date(Date.now() + 11 * 60 * 1000).toISOString()), true);
   });
   it("si el modelo y el consenso difieren más de 10 puntos: revisar, aunque haya valor", () => {
-    const far = { ...analysis, p1x2: MODEL };
-    const shown = presentAnalysis("YgNbVTho", far);
-    assert.equal(shown.valueFlag, "revisar");
-    assert.equal(shown.valueSide, far.valueSide);
-    near(shown.valueGap ?? 0, 0.23702561515099468);
-    assert.equal(shown.valueNote, "Revisar: el modelo puro y el consenso difieren más de 10 puntos (23.7). No es valor.");
+    const view = valueView(pub({ gap: 0.237 }), true, analysis);
+    assert.equal(view.valueFlag, "revisar");
+    assert.equal(view.valueSide, analysis.valueSide);
+    assert.equal(view.valueGap, 0.237);
+    assert.equal(view.valueNote, "Revisar: el modelo puro y el consenso difieren más de 10 puntos (23.7). No es valor.");
   });
-  it("sin mercado: deja la marca del modelo y la nota vacía", () => {
+  it("sin valor pero con aviso de la revisión (escalera): revisar con esa nota", () => {
+    const view = valueView(pub({ values: [], review: "Revisar: x" }), true, analysis);
+    assert.equal(view.valueFlag, "revisar");
+    assert.equal(view.valueNote, "Revisar: x");
+  });
+  it("sin mercado: deja la marca y los números del modelo", () => {
     const shown = presentAnalysis("no-existe", analysis);
     assert.equal(shown.valueFlag, analysis.valueFlag);
-    assert.equal(shown.valueGap, analysis.valueGap);
     assert.equal(shown.valueNote, null);
     assert.deepEqual(shown.p1x2, analysis.p1x2);
+    assert.deepEqual(shown.modelPure, analysis.p1x2);
     assert.deepEqual(shown.reasons, analysis.reasons);
-  });
-  it("selecciones de la agenda: goles, más/menos, ambos marcan y Elo del modelo de selecciones", () => {
-    const match = AGENDA.find((item) => nationForMatch(item.id));
-    assert.ok(match, "la agenda trae un partido de selecciones con Elo");
-    const nation = nationForMatch(match.id);
-    assert.ok(nation);
-    const shown = presentAnalysis(match.id, analysis);
-    assert.equal(shown.lambdaHome, nation.lambdaHome);
-    assert.equal(shown.lambdaAway, nation.lambdaAway);
-    assert.equal(shown.pOver25, nation.pOver25);
-    assert.equal(shown.pUnder25, 1 - nation.pOver25);
-    assert.equal(shown.pBttsNo, 1 - nation.pBttsYes);
-    assert.equal(shown.eloHome, nation.eloHome);
-    assert.deepEqual(shown.modelPure, nation.p1x2);
-    assert.match(shown.reasons.at(-1) ?? "", /^Sección 5\.4: Elo de eloratings\.net/);
-    const recent = presentRecent(match.id, fromLambdas(1.2, 1.2)!);
-    assert.equal(recent.lambdaAway, nation.lambdaAway);
-    assert.equal(recent.pBttsYes, nation.pBttsYes);
-  });
-  it("niveles B y C: publicada con sus cuotas justas, goles del modelo si no es selección", () => {
+    assert.equal(shown.fair.home, fairOf(analysis.p1x2.home));
+    assert.equal(shown.fair.over25, analysis.fair.over25);
     const card = fromLambdas(1.4, 1.0)!;
-    const shown = presentRecent("dngkCqFs", card);
-    assert.deepEqual(shown.p1x2, publication("dngkCqFs", card.p1x2).published);
-    assert.equal(shown.fairAway, fairOf(shown.p1x2.away));
-    assert.equal(shown.lambdaHome, card.lambdaHome);
-    assert.equal(shown.pUnder25, card.pUnder25);
+    const recent = presentRecent("no-existe", card);
+    assert.deepEqual(recent.p1x2, card.p1x2);
+    assert.equal(recent.fairAway, fairOf(card.p1x2.away));
+    assert.equal(recent.lambdaHome, card.lambdaHome);
+  });
+  it("selecciones: goles, más/menos y ambos marcan del modelo de Elo", () => {
+    const nation = { lambdaHome: 2, lambdaAway: 0.7, pOver25: 0.48, pBttsYes: 0.41 } as Parameters<typeof goalMarkets>[1];
+    assert.deepEqual(goalMarkets(analysis, nation), { lambdaHome: 2, lambdaAway: 0.7, pOver25: 0.48, pUnder25: 0.52, pBttsYes: 0.41, pBttsNo: 1 - 0.41 });
+    const own = goalMarkets(analysis, null);
+    assert.deepEqual(own, {
+      lambdaHome: analysis.lambdaHome,
+      lambdaAway: analysis.lambdaAway,
+      pOver25: analysis.pOver25,
+      pUnder25: analysis.pUnder25,
+      pBttsYes: analysis.pBttsYes,
+      pBttsNo: analysis.pBttsNo,
+    });
   });
 });
