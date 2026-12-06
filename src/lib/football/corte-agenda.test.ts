@@ -32,6 +32,13 @@ describe("partidos nuevos de hoy y de mañana", () => {
   });
 });
 
+describe("partidos nuevos: cuántos de hoy y cuántos de mañana", () => {
+  it("se cuentan por día", () => {
+    const { out } = run({ today: [lite("a"), lite("b")], tomorrow: [lite("c")] });
+    assert.deepEqual([out.addedToday, out.addedTomorrow], [2, 1]);
+  });
+});
+
 describe("partidos guardados", () => {
   it("la página de hoy cambia estado y marcador; la de mañana no los toca", () => {
     const matches = [stored("a", "2026-11-23"), stored("b", "2026-11-23", "en-juego", 1, 0), stored("c", "2026-11-24")];
@@ -87,6 +94,15 @@ describe("conflictos de marcador", () => {
         [1, 0],
       ],
     );
+  });
+});
+
+describe("mismo marcador", () => {
+  it("el mismo marcador final (2-1 contra 2-1) no es conflicto", () => {
+    const matches = [stored("a", "2026-11-22", "finalizado", 2, 1)];
+    const { out } = run({ matches, yesterday: [fin("a", 2, 1)] });
+    assert.deepEqual(out.conflicts, []);
+    assert.equal(out.updatedYesterday, 1);
   });
 });
 

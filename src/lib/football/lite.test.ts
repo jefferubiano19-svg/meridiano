@@ -46,6 +46,11 @@ describe("parseLite: filas de partidos por liga", () => {
     assert.deepEqual(parseLite(page(`<h4>sin cierre ${match("a", "10:00", "A - B", "sched", "-:-")}`)), []);
   });
 
+  it("una liga con el encabezado vacío se lee igual, con nombre vacío", () => {
+    const rows = parseLite(page(`<h4></h4>${match("e", "10:00", "A - B", "sched", "-:-")}`));
+    assert.deepEqual(rows.map((r) => [r.league, r.id]), [["", "e"]]);
+  });
+
   it("marca en vivo", () => {
     const [row] = parseLite(page(`<h4>A: B</h4>${match("l", "45'", "A - B", "live", "1-0", "", true)}`));
     assert.equal(row.klass, "live");

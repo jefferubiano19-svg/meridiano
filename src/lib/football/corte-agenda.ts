@@ -90,11 +90,10 @@ function setFinal(state: AgendaState, stored: AgendaRow, score: [number, number]
 function refreshToday(state: AgendaState, stored: AgendaRow, row: LiteRow): boolean {
   const score = finalScore(row);
   if (score) return setFinal(state, stored, score, "hoy");
+  // Sin marcador final, statusOf nunca da «finalizado» (antes se preguntaba igual; la condición siempre se cumplía).
   stored[5] = statusOf(row);
-  if (stored[5] !== "finalizado") {
-    stored[6] = null;
-    stored[7] = null;
-  }
+  stored[6] = null;
+  stored[7] = null;
   return true;
 }
 
