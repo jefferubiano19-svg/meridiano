@@ -26,20 +26,20 @@ import {
 } from "../src/lib/football/cierre-plan.ts";
 // «Valor del día» del corte: qué selecciones y qué «Favorito con valor» se registran (función pura con pruebas).
 import { dayValue } from "../src/lib/football/valor-dia.ts";
+// Lector de la Lite y decisiones de los pasos del corte (agenda y cuotas), con pruebas.
+import { clockOf, finalScore, parseLite } from "../src/lib/football/lite.ts";
+import { renameCompetitions, updateAgenda } from "../src/lib/football/corte-agenda.ts";
+import { consensusTargets, doubleTargets, keptLiteOdds, playable, updateWplay } from "../src/lib/football/corte-cuotas.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const GAP_MS = 3000;
 const HEADERS = { "User-Agent": "MeridianoCorte/1.0" };
-const INCOMPATIBLE = /kings league|futsal|fútbol sala|futbol sala|beach soccer|fútbol playa|futbol playa|fútbol 7|futbol 7/i;
-const YOUTH = /sub[-\s]?\d+|\bu1[7-9]\b|\bu2[0-3]\b|juvenil|reservas?/i;
 /** Tiempo total del corte. GitHub Actions es gratis en repositorios públicos; el job tiene 150 min. */
 const BUDGET_MS = 120 * 60 * 1000;
 /** Hora de inicio del corte en curso (para el registro si el corte se cae). */
 let CUT_STARTED = null;
 /** Turno: noche (00:15), mediodia (12:00) o tarde (17:00, opcional). */
 const CUT_MODE = ["mediodia", "tarde"].includes(process.env.CORTE) ? process.env.CORTE : "noche";
-/** Partidos por corte a los que se les lee la pestaña Cuotas para el consenso (además del Combo). */
-const ODDS_CAP = 450;
 /** Las cuotas del consenso no pueden comerse más de este tiempo del corte. */
 const ODDS_BUDGET_MS = 90 * 60 * 1000;
 /** Tablas de posiciones que lee el corte de la noche: competición de la agenda → página de la liga en Flashscore. */
@@ -181,70 +181,6 @@ async function step(name, fn) {
     failures.push({ step: name, error: error instanceof Error ? error.message : String(error) });
     return null;
   }
-}
-
-function parseLite(html) {
-  const start = html.indexOf('id="score-data"');
-  if (start < 0) return [];
-  const rows = [];
-  for (const league of html.slice(start).split("<h4>").slice(1)) {
-    const end = league.indexOf("</h4>");
-    if (end < 0) continue;
-    const name = league.slice(0, end).split("<")[0].replace(/\s+/g, " ").trim();
-    const body = league.slice(end);
-    const match = /<span(?: class="live")?>([\s\S]*?)<\/span>\s*([\s\S]*?)<a href="\/partido\/([A-Za-z0-9]+)\/[^"]*" class="([^"]*)">([\s\S]*?)<\/a>/g;
-    // Primero todas las filas con su posición: la caja de cuotas de un partido solo se busca
-    // entre ese partido y el siguiente. Antes se buscaba en los 2.500 caracteres siguientes y,
-    // si el partido no traía cuotas, se quedaba con las del partido de abajo (error del 13 oct 2026).
-    const found = [];
-    for (let hit = match.exec(body); hit; hit = match.exec(body)) found.push(hit);
-    for (let index = 0; index < found.length; index += 1) {
-      const row = found[index];
-      const nextStart = index + 1 < found.length ? found[index + 1].index : body.length;
-      const clock = row[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-      const teams = row[2].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-      if (teams.includes(" - ")) {
-        const [home, away] = teams.split(" - ").map((side) => side.trim());
-        const score = row[5].replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/\u00a0/g, " ").trim();
-        const odds = [];
-        const tail = body.slice(row.index + row[0].length, nextStart);
-        const box = tail.match(/class="mobi-odds">\s*\[([\s\S]*?)\]/);
-        if (box) {
-          for (const number of box[1].matchAll(/>([0-9]+(?:\.[0-9]+)?)</g)) odds.push(Number(number[1]));
-        }
-        rows.push({
-          league: name,
-          clock,
-          home,
-          away,
-          id: row[3],
-          klass: row[4].split(" ")[0],
-          score,
-          suspended: clock.includes("Suspendido") || row[4].includes("canceled"),
-          odds: odds.length >= 3 ? odds.slice(0, 3) : null,
-        });
-      }
-    }
-  }
-  return rows;
-}
-
-function finalScore(row) {
-  if (!row || row.suspended || row.klass !== "fin") return null;
-  const pair = row.score.replace(/\s/g, "").match(/^(\d+)-(\d+)$/);
-  return pair ? [Number(pair[1]), Number(pair[2])] : null;
-}
-
-function clockOf(row) {
-  const clock = row.clock.slice(0, 5);
-  return /^\d{2}:\d{2}$/.test(clock) ? clock : null;
-}
-
-function statusOf(row) {
-  if (row.suspended) return "cancelado";
-  if (finalScore(row)) return "finalizado";
-  if (row.klass === "live") return "en-juego";
-  return "por-jugar";
 }
 
 function shin(prices) {
@@ -994,125 +930,29 @@ async function main() {
   const oddsRows = oddsHtml ? parseLite(oddsHtml) : [];
   const yesterday = yesterdayHtml ? parseLite(yesterdayHtml) : [];
   const twoDays = twoDaysHtml ? parseLite(twoDaysHtml) : [];
+  // Cuotas de mañana: con los nombres de liga como vienen de la Lite (no se renombran, igual que antes).
+  const tomorrowOdds = oddsTomorrowHtml ? parseLite(oddsTomorrowHtml) : [];
 
   const agenda = readJson("agenda.json");
   // Lite a veces nombra el país en español ("INGLATERRA: ..."). Todo se guarda con el prefijo en inglés.
   const { canonicalCompetition } = await import("../src/lib/football/places.ts");
-  let renamed = 0;
-  for (const row of agenda.matches) {
-    const canonical = canonicalCompetition(row[2]);
-    if (canonical !== row[2]) {
-      row[2] = canonical;
-      renamed += 1;
-    }
-  }
-  for (const list of [today, tomorrow, oddsRows, yesterday, twoDays]) for (const row of list) row.league = canonicalCompetition(row.league);
-  const byId = new Map(agenda.matches.map((row) => [row[0], row]));
-  // Conflictos de cortes anteriores que no se aplicaron: manda la lectura de la página de resultados de ayer.
-  for (const item of last.scoreConflicts ?? []) {
-    const stored = byId.get(item.id);
-    if (!stored || item.source !== "ayer" || item.applied || !Array.isArray(item.read)) continue;
-    stored[5] = "finalizado";
-    stored[6] = item.read[0];
-    stored[7] = item.read[1];
-  }
-  let updatedToday = 0;
-  let addedToday = 0;
-  let addedTomorrow = 0;
-  let updatedYesterday = 0;
-  const conflicts = [];
-
-  const setFinal = (stored, score, source) => {
-    if (stored[5] === "finalizado" && stored[6] != null && (stored[6] !== score[0] || stored[7] !== score[1])) {
-      conflicts.push({ id: stored[0], stored: [stored[6], stored[7]], read: score, source, applied: source === "ayer" });
-      // La página de resultados de ayer es la versión cerrada; la de hoy pudo leerse con el partido aún vivo.
-      if (source !== "ayer") return false;
-    }
-    stored[5] = "finalizado";
-    stored[6] = score[0];
-    stored[7] = score[1];
-    return true;
-  };
-
-  const apply = (row, day, allowNew) => {
-    const score = finalScore(row);
-    const stored = byId.get(row.id);
-    if (stored) {
-      if (day !== todayName) return;
-      if (score) {
-        if (setFinal(stored, score, "hoy")) updatedToday += 1;
-      } else {
-        stored[5] = statusOf(row);
-        if (stored[5] !== "finalizado") {
-          stored[6] = null;
-          stored[7] = null;
-        }
-        updatedToday += 1;
-      }
-      return;
-    }
-    if (!allowNew) return;
-    const clock = clockOf(row);
-    if (!clock) return;
-    const kickoff = `${day}T${clock}:00-05:00`;
-    const next = [row.id, kickoff, row.league, row.home, row.away, score ? "finalizado" : statusOf(row), score ? score[0] : null, score ? score[1] : null, null, null];
-    agenda.matches.push(next);
-    byId.set(row.id, next);
-    if (day === todayName) addedToday += 1;
-    else addedTomorrow += 1;
-  };
-  for (const row of today) apply(row, todayName, true);
-  for (const row of tomorrow) apply(row, tomorrowName, true);
-  for (const row of yesterday) {
-    const score = finalScore(row);
-    if (!score) continue;
-    const stored = byId.get(row.id);
-    if (!stored) continue;
-    if (setFinal(stored, score, "ayer")) updatedYesterday += 1;
-  }
-  // Anteayer: solo completa partidos que siguen sin resultado; no corrige marcadores ya guardados.
-  let recoveredTwoDays = 0;
-  for (const row of twoDays) {
-    const score = finalScore(row);
-    if (!score) continue;
-    const stored = byId.get(row.id);
-    if (!stored || stored[5] === "finalizado") continue;
-    stored[5] = "finalizado";
-    stored[6] = score[0];
-    stored[7] = score[1];
-    recoveredTwoDays += 1;
-  }
-  // Sin resultado publicado: partidos de hace 3 días o más que siguen "por-jugar" después de que las páginas
-  // de resultados de ayer y anteayer los tuvieron a su alcance (aplazados, suspendidos o sin dato en Flashscore).
-  // No se inventa el resultado: quedan como "sin-resultado", fuera de las listas y de la evaluación.
-  // Si una lectura posterior trae el marcador, la recuperación de anteayer lo completa.
-  let markedNoResult = 0;
-  if (yesterdayHtml && twoDaysHtml) {
-    const lastChecked = bogotaDay(-2);
-    for (const row of agenda.matches) {
-      if (row[5] === "por-jugar" && String(row[1]).slice(0, 10) < lastChecked) {
-        row[5] = "sin-resultado";
-        markedNoResult += 1;
-      }
-    }
-  }
-  for (const row of agenda.matches) {
-    if ((row[6] != null || row[7] != null) && row[5] !== "finalizado") {
-      row[6] = null;
-      row[7] = null;
-    }
-  }
+  const renamed = renameCompetitions(agenda.matches, [today, tomorrow, oddsRows, yesterday, twoDays], canonicalCompetition);
+  // Altas, estados, marcadores, conflictos y «sin-resultado» (corte-agenda.ts).
+  const { byId, conflicts, updatedToday, addedToday, addedTomorrow, updatedYesterday, recoveredTwoDays, markedNoResult } = updateAgenda({
+    matches: agenda.matches,
+    today,
+    tomorrow,
+    yesterday,
+    twoDays,
+    previousConflicts: last.scoreConflicts,
+    todayName,
+    tomorrowName,
+    noResultBefore: yesterdayHtml && twoDaysHtml ? bogotaDay(-2) : null,
+  });
   agenda.fetchedAt = started;
   writeJson("agenda.json", agenda);
 
-  const keptOdds = {};
-  let discardedOdds = 0;
-  for (const row of oddsRows) {
-    if (!row.odds) continue;
-    const margin = row.odds.reduce((sum, price) => sum + 1 / price, 0) - 1;
-    if (row.klass === "sched" && margin >= 0 && margin <= 0.15) keptOdds[row.id] = row.odds;
-    else discardedOdds += 1;
-  }
+  const { kept: keptOdds, discarded: discardedOdds } = keptLiteOdds(oddsRows);
 
   // Tablas de posiciones (solo el corte de la noche): base del Nivel B y nombres en español.
   let tablesRead = 0;
@@ -1161,35 +1001,17 @@ async function main() {
   const oddsTargets = (await step("cuotas-objetivo", async () => {
     const { leagueForCompetition } = await import("../src/lib/football/dixon.ts");
     const { tableRow } = await import("../src/lib/football/standings.ts");
-    const list = [];
-    for (const row of today) {
-      if (row.klass !== "sched" || row.suspended) continue;
-      if (INCOMPATIBLE.test(row.league) || YOUTH.test(`${row.league} ${row.home} ${row.away}`)) continue;
-      const clock = clockOf(row);
-      if (!clock) continue;
-      const kickoff = `${todayName}T${clock}:00-05:00`;
-      if (!(Date.parse(kickoff) - Date.now() > 10 * 60 * 1000)) continue;
-      const competition = byId.get(row.id)?.[2] ?? row.league;
-      const strong =
-        leagueForCompetition(competition) ||
-        (tableRow(competition, row.home) && tableRow(competition, row.away)) ||
-        BIG_COMPETITION.test(competition);
-      // Todos los partidos de hoy por empezar. Primero los de liga fuerte, luego los que traen cuota en la Lite.
-      list.push({ id: row.id, home: row.home, away: row.away, kickoff, rank: strong ? 0 : keptOdds[row.id] ? 1 : 2, full: Boolean(strong) });
-    }
-    // Mañana: los partidos que una casa ya ofrece (cuota en la Lite), solo 1X2, después de todos los de hoy.
-    for (const row of oddsTomorrowHtml ? parseLite(oddsTomorrowHtml) : []) {
-      if (row.klass !== "sched" || !row.odds) continue;
-      if (INCOMPATIBLE.test(row.league) || YOUTH.test(`${row.league} ${row.home} ${row.away}`)) continue;
-      const clock = clockOf(row);
-      if (!clock) continue;
-      list.push({ id: row.id, home: row.home, away: row.away, kickoff: `${tomorrowName}T${clock}:00-05:00`, rank: 3, full: false });
-    }
-    // Por rango y luego por hora: lo que empieza antes se lee antes (las cuotas cuentan hasta 10 min antes del inicio).
-    return list
-      .sort((a, b) => a.rank - b.rank || a.kickoff.localeCompare(b.kickoff))
-      .slice(0, ODDS_CAP)
-      .map(({ rank, ...row }) => row);
+    return consensusTargets({
+      today,
+      tomorrowOdds,
+      todayName,
+      tomorrowName,
+      competitionOf: (id) => byId.get(id)?.[2],
+      keptOdds,
+      isStrong: (competition, home, away) =>
+        leagueForCompetition(competition) || (tableRow(competition, home) && tableRow(competition, away)) || BIG_COMPETITION.test(competition),
+      now: Date.now(),
+    });
   })) ?? [];
   const tomorrowTargets = oddsTargets.filter((row) => row.kickoff.startsWith(tomorrowName)).length;
   const oddsStartedMs = Date.now();
@@ -1204,16 +1026,9 @@ async function main() {
 
   // Doble oportunidad y empate no válido (5 nov 2026): solo partidos con 3+ casas colombianas en 1X2, por empezar en
   // las próximas 30 h, de lo más próximo a lo más lejano; máximo 120 y 25 min, sin pasar el presupuesto del corte.
-  const doubleTargets = consensusRead
-    .filter((row) => (row.books ?? []).filter(colombian).filter((book) => book.market === "1x2" && !book.struck).length >= 3)
-    .filter((row) => {
-      const left = Date.parse(row.kickoff ?? "") - Date.now();
-      return left > 30 * 60 * 1000 && left <= 30 * 3600 * 1000;
-    })
-    .sort((a, b) => String(a.kickoff).localeCompare(String(b.kickoff)))
-    .slice(0, 120);
+  const doublesToRead = doubleTargets(consensusRead, Date.now());
   const doubleStartedMs = Date.now();
-  const doubleRead = (await step("cuotas-dobles", () => browserPages(doubleTargets.map((row) => ({
+  const doubleRead = (await step("cuotas-dobles", () => browserPages(doublesToRead.map((row) => ({
     id: row.id,
     home: row.home,
     away: row.away,
@@ -1243,20 +1058,7 @@ async function main() {
   );
   wplayFile.byId = wplayCleaned.kept;
   // Un partido que en esta lectura sale sin cuota pierde la que tenía guardada (la casa la retiró o era copiada).
-  let wplayWithdrawn = 0;
-  for (const row of [...oddsRows, ...(oddsTomorrowHtml ? parseLite(oddsTomorrowHtml) : [])]) {
-    if (!row.odds && wplayFile.byId[row.id]) {
-      delete wplayFile.byId[row.id];
-      wplayWithdrawn += 1;
-    }
-  }
-  // Mañana: solo para saber qué partidos ofrece la casa y mostrar el mercado; no entra a predicciones de hoy.
-  for (const row of oddsTomorrowHtml ? parseLite(oddsTomorrowHtml) : []) {
-    if (!row.odds || row.klass !== "sched") continue;
-    const margin = row.odds.reduce((sum, price) => sum + 1 / price, 0) - 1;
-    if (margin >= 0 && margin <= 0.15) wplayFile.byId[row.id] = { odds: row.odds, readAt: started, v: WPLAY_READER_VERSION };
-  }
-  for (const [id, odds] of Object.entries(keptOdds)) wplayFile.byId[id] = { odds, readAt: started, v: WPLAY_READER_VERSION };
+  const wplayWithdrawn = updateWplay(wplayFile.byId, oddsRows, tomorrowOdds, keptOdds, started, WPLAY_READER_VERSION);
   wplayFile.source = "m.flashscore.co/?d=0&s=5 (cuotas 1X2 de Wplay de la versión Lite). La escribe el corte.";
   writeJson("wplay-odds.json", wplayFile);
 
@@ -1267,8 +1069,7 @@ async function main() {
     const { buildCard, ENGINE_VERSION } = await import("../src/lib/football/card.ts");
     const rows = [];
     for (const row of today) {
-      if (row.klass !== "sched" || row.suspended) continue;
-      if (INCOMPATIBLE.test(row.league) || YOUTH.test(`${row.league} ${row.home} ${row.away}`)) continue;
+      if (row.klass !== "sched" || row.suspended || !playable(row)) continue;
       const clock = clockOf(row);
       if (!clock) continue;
       const kickoff = `${todayName}T${clock}:00-05:00`;
@@ -1550,7 +1351,7 @@ async function main() {
     consensusTomorrowTargets: tomorrowTargets,
     consensusTomorrowRead: consensusRead.filter((row) => row.books && String(row.kickoff ?? "").startsWith(tomorrowName)).length,
     consensusRead: consensusStored,
-    doubleTargets: doubleTargets.length,
+    doubleTargets: doublesToRead.length,
     doubleStored,
     oddsAttempted: consensusRead.length,
     oddsNoTab: consensusRead.filter((row) => row.noOddsTab).length,
