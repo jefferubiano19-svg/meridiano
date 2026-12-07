@@ -76,162 +76,209 @@ export function groupOf(teamKey: string): string {
 
 const DAY_MS = 86_400_000;
 
-/** Ajuste por Newton en bloques (ataques, defensas, competiciones, μ y localía). Convexo: converge solo. */
-export function fitRatings(games: RatingGame[], nowMs: number, params: RatingParams = RATING_PARAMS): RatingsFile {
+/** Partidos del ajuste como índices y vectores: una posición por partido. */
+interface Design {
+  n: number;
+  teams: Map<string, number>;
+  comps: Map<string, number>;
+  groups: Map<string, number>;
+  teamGroup: Int32Array;
+  /** Local, visita y competición de cada partido; país de local y visita. */
+  hi: Int32Array;
+  ai: Int32Array;
+  ci: Int32Array;
+  ghi: Int32Array;
+  gai: Int32Array;
+  /** Peso por antigüedad, sede de cada lado y goles. */
+  w: Float64Array;
+  vh: Float64Array;
+  va: Float64Array;
+  yh: Float64Array;
+  ya: Float64Array;
+}
+
+/** Parámetros en ajuste, goles esperados de cada partido y la derivada y curvatura del bloque en curso. */
+interface Fit {
+  mu: number;
+  home: number;
+  att: Float64Array;
+  def: Float64Array;
+  gAtt: Float64Array;
+  gDef: Float64Array;
+  comp: Float64Array;
+  lh: Float64Array;
+  la: Float64Array;
+  g: Float64Array;
+  h: Float64Array;
+}
+
+function indexOf(index: Map<string, number>, key: string): number {
+  if (!index.has(key)) index.set(key, index.size);
+  return index.get(key) as number;
+}
+
+function designOf(games: RatingGame[], nowMs: number, params: RatingParams): Design {
   const windowMs = 4 * params.halfLifeDays * DAY_MS;
   const train = games.filter((game) => game.ts < nowMs && nowMs - game.ts <= windowMs);
-  const teamIndex = new Map<string, number>();
-  const compIndex = new Map<string, number>();
-  for (const game of train) {
-    if (!teamIndex.has(game.home)) teamIndex.set(game.home, teamIndex.size);
-    if (!teamIndex.has(game.away)) teamIndex.set(game.away, teamIndex.size);
-    if (!compIndex.has(game.comp)) compIndex.set(game.comp, compIndex.size);
-  }
   const n = train.length;
-  const T = teamIndex.size;
-  const C = compIndex.size;
-  const hi = new Int32Array(n);
-  const ai = new Int32Array(n);
-  const ci = new Int32Array(n);
-  const w = new Float64Array(n);
-  const vh = new Float64Array(n);
-  const va = new Float64Array(n);
-  const yh = new Float64Array(n);
-  const ya = new Float64Array(n);
   const xi = Math.log(2) / params.halfLifeDays;
-  train.forEach((game, i) => {
-    hi[i] = teamIndex.get(game.home) as number;
-    ai[i] = teamIndex.get(game.away) as number;
-    ci[i] = compIndex.get(game.comp) as number;
-    w[i] = Math.exp((-xi * (nowMs - game.ts)) / DAY_MS);
-    vh[i] = game.venue ? 1 : params.unknownVenue;
-    va[i] = game.venue ? 0 : params.unknownVenue;
-    yh[i] = game.hg;
-    ya[i] = game.ag;
-  });
-  const groupIndex = new Map<string, number>();
-  const teamGroup = new Int32Array(T);
-  for (const [key, t] of teamIndex) {
-    const gk = groupOf(key);
-    if (!groupIndex.has(gk)) groupIndex.set(gk, groupIndex.size);
-    teamGroup[t] = groupIndex.get(gk) as number;
-  }
-  const G = groupIndex.size;
-  const gAtt = new Float64Array(G);
-  const gDef = new Float64Array(G);
-  const useGroups = params.ridgeGroup > 0;
-  const att = new Float64Array(T);
-  const def = new Float64Array(T);
-  const comp = new Float64Array(C);
-  const played = new Float64Array(T);
-  for (let i = 0; i < n; i += 1) {
-    played[hi[i]] += w[i];
-    played[ai[i]] += w[i];
-  }
-  let mu = Math.log(1.3);
-  let home = 0.2;
-  const lh = new Float64Array(n);
-  const la = new Float64Array(n);
-  const refresh = () => {
-    for (let i = 0; i < n; i += 1) {
-      const base = mu + comp[ci[i]];
-      const H = hi[i];
-      const A = ai[i];
-      const ah = att[H] + gAtt[teamGroup[H]];
-      const aa = att[A] + gAtt[teamGroup[A]];
-      const dh = def[H] + gDef[teamGroup[H]];
-      const da = def[A] + gDef[teamGroup[A]];
-      lh[i] = Math.exp(base + home * vh[i] + ah - da);
-      la[i] = Math.exp(base + home * va[i] + aa - dh);
-    }
+  const d: Design = {
+    n,
+    teams: new Map(),
+    comps: new Map(),
+    groups: new Map(),
+    teamGroup: new Int32Array(0),
+    hi: new Int32Array(n),
+    ai: new Int32Array(n),
+    ci: new Int32Array(n),
+    ghi: new Int32Array(n),
+    gai: new Int32Array(n),
+    w: new Float64Array(n),
+    vh: new Float64Array(n),
+    va: new Float64Array(n),
+    yh: new Float64Array(n),
+    ya: new Float64Array(n),
   };
-  const g = new Float64Array(Math.max(T, C, G));
-  const h = new Float64Array(Math.max(T, C, G));
-  for (let sweep = 0; sweep < params.sweeps; sweep += 1) {
-    // Ataques
-    refresh();
-    g.fill(0, 0, T);
-    h.fill(0, 0, T);
-    for (let i = 0; i < n; i += 1) {
-      g[hi[i]] += w[i] * (lh[i] - yh[i]);
-      h[hi[i]] += w[i] * lh[i];
-      g[ai[i]] += w[i] * (la[i] - ya[i]);
-      h[ai[i]] += w[i] * la[i];
-    }
-    for (let t = 0; t < T; t += 1) att[t] -= (g[t] + params.ridgeTeam * att[t]) / (h[t] + params.ridgeTeam);
-    // Defensas
-    refresh();
-    g.fill(0, 0, T);
-    h.fill(0, 0, T);
-    for (let i = 0; i < n; i += 1) {
-      g[ai[i]] -= w[i] * (lh[i] - yh[i]);
-      h[ai[i]] += w[i] * lh[i];
-      g[hi[i]] -= w[i] * (la[i] - ya[i]);
-      h[hi[i]] += w[i] * la[i];
-    }
-    for (let t = 0; t < T; t += 1) def[t] -= (g[t] + params.ridgeTeam * def[t]) / (h[t] + params.ridgeTeam);
-    if (useGroups) {
-      // Fuerza de cada país: la identifican los partidos entre equipos de países distintos.
-      refresh();
-      g.fill(0, 0, G);
-      h.fill(0, 0, G);
-      for (let i = 0; i < n; i += 1) {
-        const gh = teamGroup[hi[i]];
-        const ga = teamGroup[ai[i]];
-        g[gh] += w[i] * (lh[i] - yh[i]);
-        h[gh] += w[i] * lh[i];
-        g[ga] += w[i] * (la[i] - ya[i]);
-        h[ga] += w[i] * la[i];
-      }
-      for (let k = 0; k < G; k += 1) gAtt[k] -= (g[k] + params.ridgeGroup * gAtt[k]) / (h[k] + params.ridgeGroup);
-      refresh();
-      g.fill(0, 0, G);
-      h.fill(0, 0, G);
-      for (let i = 0; i < n; i += 1) {
-        const gh = teamGroup[hi[i]];
-        const ga = teamGroup[ai[i]];
-        g[ga] -= w[i] * (lh[i] - yh[i]);
-        h[ga] += w[i] * lh[i];
-        g[gh] -= w[i] * (la[i] - ya[i]);
-        h[gh] += w[i] * la[i];
-      }
-      for (let k = 0; k < G; k += 1) gDef[k] -= (g[k] + params.ridgeGroup * gDef[k]) / (h[k] + params.ridgeGroup);
-    }
-    // Nivel de goles de cada competición
-    refresh();
-    g.fill(0, 0, C);
-    h.fill(0, 0, C);
-    for (let i = 0; i < n; i += 1) {
-      g[ci[i]] += w[i] * (lh[i] - yh[i] + la[i] - ya[i]);
-      h[ci[i]] += w[i] * (lh[i] + la[i]);
-    }
-    for (let c = 0; c < C; c += 1) comp[c] -= (g[c] + params.ridgeComp * comp[c]) / (h[c] + params.ridgeComp);
-    // μ y localía
-    refresh();
-    let gm = 0;
-    let hm = 0;
-    let gh = 0;
-    let hh = 0;
-    for (let i = 0; i < n; i += 1) {
-      gm += w[i] * (lh[i] - yh[i] + la[i] - ya[i]);
-      hm += w[i] * (lh[i] + la[i]);
-      gh += w[i] * ((lh[i] - yh[i]) * vh[i] + (la[i] - ya[i]) * va[i]);
-      hh += w[i] * (lh[i] * vh[i] * vh[i] + la[i] * va[i] * va[i]);
-    }
-    if (hm > 0) mu -= gm / hm;
-    if (hh > 0) home -= gh / hh;
+  train.forEach((game, i) => {
+    d.hi[i] = indexOf(d.teams, game.home);
+    d.ai[i] = indexOf(d.teams, game.away);
+    d.ci[i] = indexOf(d.comps, game.comp);
+    d.w[i] = Math.exp((-xi * (nowMs - game.ts)) / DAY_MS);
+    d.vh[i] = game.venue ? 1 : params.unknownVenue;
+    d.va[i] = game.venue ? 0 : params.unknownVenue;
+    d.yh[i] = game.hg;
+    d.ya[i] = game.ag;
+  });
+  d.teamGroup = new Int32Array(d.teams.size);
+  for (const [key, t] of d.teams) d.teamGroup[t] = indexOf(d.groups, groupOf(key));
+  for (let i = 0; i < n; i += 1) {
+    d.ghi[i] = d.teamGroup[d.hi[i]];
+    d.gai[i] = d.teamGroup[d.ai[i]];
   }
-  const r4 = (value: number) => Math.round(value * 10000) / 10000;
+  return d;
+}
+
+function startFit(d: Design): Fit {
+  const size = Math.max(d.teams.size, d.comps.size, d.groups.size);
+  return {
+    mu: Math.log(1.3),
+    home: 0.2,
+    att: new Float64Array(d.teams.size),
+    def: new Float64Array(d.teams.size),
+    gAtt: new Float64Array(d.groups.size),
+    gDef: new Float64Array(d.groups.size),
+    comp: new Float64Array(d.comps.size),
+    lh: new Float64Array(d.n),
+    la: new Float64Array(d.n),
+    g: new Float64Array(size),
+    h: new Float64Array(size),
+  };
+}
+
+/** Goles esperados de cada partido con los parámetros de ahora. */
+function refresh(d: Design, f: Fit): void {
+  for (let i = 0; i < d.n; i += 1) {
+    const base = f.mu + f.comp[d.ci[i]];
+    const H = d.hi[i];
+    const A = d.ai[i];
+    const ah = f.att[H] + f.gAtt[d.teamGroup[H]];
+    const aa = f.att[A] + f.gAtt[d.teamGroup[A]];
+    const dh = f.def[H] + f.gDef[d.teamGroup[H]];
+    const da = f.def[A] + f.gDef[d.teamGroup[A]];
+    f.lh[i] = Math.exp(base + f.home * d.vh[i] + ah - da);
+    f.la[i] = Math.exp(base + f.home * d.va[i] + aa - dh);
+  }
+}
+
+/**
+ * Derivada y curvatura de un bloque de lado: los goles del local cuentan para `first` y los de la visita para `second`.
+ * Ataque: first = local, second = visita, signo +. Defensa: first = visita, second = local, signo − (la defensa resta).
+ */
+function sideGradients(d: Design, f: Fit, first: Int32Array, second: Int32Array, sign: 1 | -1): void {
+  const { g, h, lh, la } = f;
+  for (let i = 0; i < d.n; i += 1) {
+    g[first[i]] += sign * (d.w[i] * (lh[i] - d.yh[i]));
+    h[first[i]] += d.w[i] * lh[i];
+    g[second[i]] += sign * (d.w[i] * (la[i] - d.ya[i]));
+    h[second[i]] += d.w[i] * la[i];
+  }
+}
+
+function compGradients(d: Design, f: Fit): void {
+  const { g, h, lh, la } = f;
+  for (let i = 0; i < d.n; i += 1) {
+    g[d.ci[i]] += d.w[i] * (lh[i] - d.yh[i] + la[i] - d.ya[i]);
+    h[d.ci[i]] += d.w[i] * (lh[i] + la[i]);
+  }
+}
+
+/** Un paso de Newton con penalización L2 para un bloque de parámetros. */
+function newtonStep(d: Design, f: Fit, values: Float64Array, ridge: number, gradients: () => void): void {
+  const size = values.length;
+  refresh(d, f);
+  f.g.fill(0, 0, size);
+  f.h.fill(0, 0, size);
+  gradients();
+  for (let k = 0; k < size; k += 1) values[k] -= (f.g[k] + ridge * values[k]) / (f.h[k] + ridge);
+}
+
+/** μ y localía: sin penalización. */
+function globalStep(d: Design, f: Fit): void {
+  refresh(d, f);
+  const { lh, la } = f;
+  const { w, yh, ya, vh, va } = d;
+  let gm = 0;
+  let hm = 0;
+  let gh = 0;
+  let hh = 0;
+  for (let i = 0; i < d.n; i += 1) {
+    gm += w[i] * (lh[i] - yh[i] + la[i] - ya[i]);
+    hm += w[i] * (lh[i] + la[i]);
+    gh += w[i] * ((lh[i] - yh[i]) * vh[i] + (la[i] - ya[i]) * va[i]);
+    hh += w[i] * (lh[i] * vh[i] * vh[i] + la[i] * va[i] * va[i]);
+  }
+  if (hm > 0) f.mu -= gm / hm;
+  if (hh > 0) f.home -= gh / hh;
+}
+
+function sweep(d: Design, f: Fit, params: RatingParams): void {
+  newtonStep(d, f, f.att, params.ridgeTeam, () => sideGradients(d, f, d.hi, d.ai, 1));
+  newtonStep(d, f, f.def, params.ridgeTeam, () => sideGradients(d, f, d.ai, d.hi, -1));
+  if (params.ridgeGroup > 0) {
+    // Fuerza de cada país: la identifican los partidos entre equipos de países distintos.
+    newtonStep(d, f, f.gAtt, params.ridgeGroup, () => sideGradients(d, f, d.ghi, d.gai, 1));
+    newtonStep(d, f, f.gDef, params.ridgeGroup, () => sideGradients(d, f, d.gai, d.ghi, -1));
+  }
+  newtonStep(d, f, f.comp, params.ridgeComp, () => compGradients(d, f));
+  globalStep(d, f);
+}
+
+const r4 = (value: number) => Math.round(value * 10000) / 10000;
+
+function fileOf(d: Design, f: Fit, nowMs: number, params: RatingParams): RatingsFile {
+  const played = new Float64Array(d.teams.size);
+  for (let i = 0; i < d.n; i += 1) {
+    played[d.hi[i]] += d.w[i];
+    played[d.ai[i]] += d.w[i];
+  }
   const teams: RatingsFile["teams"] = {};
-  for (const [key, t] of teamIndex) {
-    const k = teamGroup[t];
-    teams[key] = [r4(att[t] + gAtt[k]), r4(def[t] + gDef[k]), Math.round(played[t] * 10) / 10];
+  for (const [key, t] of d.teams) {
+    const k = d.teamGroup[t];
+    teams[key] = [r4(f.att[t] + f.gAtt[k]), r4(f.def[t] + f.gDef[k]), Math.round(played[t] * 10) / 10];
   }
   const groups: Record<string, [number, number]> = {};
-  for (const [key, k] of groupIndex) groups[key] = [r4(gAtt[k]), r4(gDef[k])];
+  for (const [key, k] of d.groups) groups[key] = [r4(f.gAtt[k]), r4(f.gDef[k])];
   const comps: RatingsFile["comps"] = {};
-  for (const [key, c] of compIndex) comps[key] = r4(comp[c]);
-  return { asOf: new Date(nowMs).toISOString(), params, mu: r4(mu), home: r4(home), teams, comps, groups, games: n };
+  for (const [key, c] of d.comps) comps[key] = r4(f.comp[c]);
+  return { asOf: new Date(nowMs).toISOString(), params, mu: r4(f.mu), home: r4(f.home), teams, comps, groups, games: d.n };
+}
+
+/** Ajuste por Newton en bloques (ataques, defensas, competiciones, μ y localía). Convexo: converge solo. */
+export function fitRatings(games: RatingGame[], nowMs: number, params: RatingParams = RATING_PARAMS): RatingsFile {
+  const d = designOf(games, nowMs, params);
+  const f = startFit(d);
+  for (let s = 0; s < params.sweeps; s += 1) sweep(d, f, params);
+  return fileOf(d, f, nowMs, params);
 }
 
 /** Goles esperados de un partido, o null si falta alguno de los dos equipos. */
