@@ -142,7 +142,7 @@ function cutPicks(match: MatchReading): Pick[] {
   const probs = [match.consensus.home, match.consensus.draw, match.consensus.away];
   const best = [match.bestOdds.home, match.bestOdds.draw, match.bestOdds.away];
   const picks: Pick[] = valuePicks(probs, best, match.bestOdds.houses).map((pick) => ({ ...pick, market: "1x2" as const, pDraw: 0 }));
-  if (match.double) picks.push(...doublePicks(probs, match.double.dc, match.double.dnb));
+  if (match.double) picks.push(...doublePicks(probs, match.double.dnb));
   return picks;
 }
 

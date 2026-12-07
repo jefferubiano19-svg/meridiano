@@ -96,7 +96,7 @@ function matchPicks(item: StoredMatch, row: AgendaRow, { probs, best, houses }: 
     pick: { ...info, outcomeIndex: pick.outcomeIndex, prob: pick.prob, house: pick.house, odds: pick.odds, ev: pick.ev } as DayPick,
     readAt: item.readAtBogota ?? null,
   }));
-  const doubles = doublePicks(probs, doubleOffers(item, "dc", 3), doubleOffers(item, "dnb", 2)).map((pick) => ({
+  const doubles = doublePicks(probs, doubleOffers(item, "dnb", 2)).map((pick) => ({
     pick: { ...info, market: pick.market, outcomeIndex: pick.outcomeIndex, prob: pick.prob, pDraw: pick.pDraw, house: pick.house, odds: pick.odds, ev: pick.ev } as DayPick,
     // Hay dobles solo si se leyeron en la misma visita: doubleReadAt existe (antes: doubleReadAt ?? readAtBogota ?? null).
     readAt: item.doubleReadAt as string,

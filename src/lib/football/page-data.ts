@@ -361,7 +361,7 @@ function withBadges<T extends MatchReading>(reading: T): T {
   const badges: NonNullable<MatchReading["badges"]> = [];
   const value = [
     ...valuePicks(probs, best, reading.bestOdds.houses),
-    ...(reading.double ? doublePicks(probs, reading.double.dc, reading.double.dnb) : []),
+    ...(reading.double ? doublePicks(probs, reading.double.dnb) : []),
   ];
   if (value.length) badges.push({ key: "valor", label: "Valor del día" });
   const rival = reading.published ? rivalScores(reading.published) : null;

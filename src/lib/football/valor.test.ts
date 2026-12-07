@@ -149,43 +149,42 @@ describe("valuePicks (1X2)", () => {
 
 describe("doublePicks (doble oportunidad y empate no válido)", () => {
   const probs = [0.5, 0.3, 0.2];
-  const dc = (oneX: number, twelve: number, xTwo: number) =>
-    ["Betano", "Wplay", "Bwin"].map((house, index) => ({ house, odds: index === 0 ? [oneX, twelve, xTwo] : [1.01, 1.01, 1.01] }));
   const dnb = (home: number, away: number) =>
     ["Betano", "Wplay", "Bwin"].map((house, index) => ({ house, odds: index === 0 ? [home, away] : [1.01, 1.01] }));
 
-  it("doble oportunidad ya no entra en «Valor del día» (6 dic 2026: sin ventaja al cierre en 59 resueltas)", () => {
-    assert.deepEqual(doublePicks(probs, dc(1.3, 1.01, 1.01), []), []);
-    assert.deepEqual(doublePicks(probs, dc(1.01, 1.5, 2.1), [], 0), []);
-    const [only] = doublePicks(probs, dc(1.3, 1.01, 1.01), dnb(1.5, 1.01));
-    assert.equal(only.market, "dnb");
+  it("solo empate no válido: la doble oportunidad salió el 6 dic 2026 (sin ventaja al cierre en 59 resueltas)", () => {
+    assert.deepEqual(doublePicks(probs, []), []);
+    assert.deepEqual(doublePicks(probs, [], 0), []);
+    const picks = doublePicks(probs, dnb(1.5, 1.5), 0);
+    assert.ok(picks.length > 0);
+    assert.ok(picks.every((pick) => pick.market === "dnb"));
   });
 
   it("empate no válido: si empata se devuelve; valor = 50 % × 1,50 + 30 % − 1 = +5 %", () => {
-    const [pick] = doublePicks(probs, [], dnb(1.5, 1.01));
+    const [pick] = doublePicks(probs, dnb(1.5, 1.01));
     assert.equal(pick.market, "dnb");
     assert.equal(pick.outcomeIndex, 0);
     near(pick.ev, 0.05);
     near(pick.pDraw, 0.3);
     near(pick.minOdds, (1.03 - 0.3) / 0.5);
     near(pick.fair, 1.4);
-    assert.deepEqual(doublePicks(probs, [], dnb(1.45, 1.01)), []);
+    assert.deepEqual(doublePicks(probs, dnb(1.45, 1.01)), []);
   });
 
   it("visita en empate no válido usa el índice 2", () => {
-    const [pick] = doublePicks([0.2, 0.3, 0.5], [], dnb(1.01, 1.5));
+    const [pick] = doublePicks([0.2, 0.3, 0.5], dnb(1.01, 1.5));
     assert.equal(pick.outcomeIndex, 2);
   });
 
   it("sin 3 casas en el mercado, filas incompletas o menos de 40 %, nada", () => {
-    assert.deepEqual(doublePicks(probs, [], dnb(1.5, 1.01).slice(0, 2)), []);
-    assert.deepEqual(doublePicks(probs, [], [{ house: "A", odds: [1.5] }, ...dnb(1.5, 1.01).slice(1)]), []);
-    assert.deepEqual(doublePicks([0.3, 0.3, 0.4], [], dnb(3.6, 1.01)), []);
-    assert.deepEqual(doublePicks([0.5, 0.3], [], dnb(1.5, 1.01)), []);
+    assert.deepEqual(doublePicks(probs, dnb(1.5, 1.01).slice(0, 2)), []);
+    assert.deepEqual(doublePicks(probs, [{ house: "A", odds: [1.5] }, ...dnb(1.5, 1.01).slice(1)]), []);
+    assert.deepEqual(doublePicks([0.3, 0.3, 0.4], dnb(3.6, 1.01)), []);
+    assert.deepEqual(doublePicks([0.5, 0.3], dnb(1.5, 1.01)), []);
   });
 
   it("descarta más de +15 %", () => {
-    assert.deepEqual(doublePicks(probs, [], dnb(1.8, 1.01)), []);
+    assert.deepEqual(doublePicks(probs, dnb(1.8, 1.01)), []);
   });
 
   it("ignora cuotas de 1 o menos y deja la primera casa si empatan", () => {
@@ -196,7 +195,7 @@ describe("doublePicks (doble oportunidad y empate no válido)", () => {
       { house: "Mala", odds: [1.6, 1] },
       { house: "Peor", odds: [1.6, 0.5] },
     ];
-    const [pick] = doublePicks(probs, [], rows);
+    const [pick] = doublePicks(probs, rows);
     assert.equal(pick.house, "Primera");
     near(pick.odds, 1.5);
   });

@@ -268,7 +268,7 @@ function topOffer(pool: Offer[], slot: number): { house: string; odds: number } 
 
 /** Selecciones nuevas de una lectura con consenso (regla v2: valuePicks y doublePicks). */
 function newPicks(row: Reading, agendaRow: AgendaRow, probs: number[], offers: ReturnType<typeof offersOf>, best: { house: string; odds: number }[]): HourPick[] {
-  const found = [...valuePicks(probs, best, offers["1x2"].length).map((pick) => ({ market: "1x2", ...pick })), ...doublePicks(probs, offers.dc, offers.dnb)];
+  const found = [...valuePicks(probs, best, offers["1x2"].length).map((pick) => ({ market: "1x2", ...pick })), ...doublePicks(probs, offers.dnb)];
   return found.map((pick) => ({
     matchId: row.id,
     home: agendaRow[3],
