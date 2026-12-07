@@ -251,9 +251,9 @@ de acciones, commits pequeños que dicen por qué, qué y cómo se probó).
   `score-cells.ts` (antes copiado en engine y recent-math), `publish.ts` recibe la lectura del partido, `dixon.ts` con
   una sola tarjeta. `numeros.ts` tiene la mediana y el log-odds (estaban copiados en 4 archivos); `mercados.ts` tiene
   `isColombian` y `shortHouse`. Prueba de identidad: golden de valor y revisión byte a byte, golden del motor (~415.000
-  líneas), corte completo simulado en 4 escenarios y cierre simulado en 9 relojes, todo idéntico a main. Pendiente para
-  otro bloque: `fitRatings`, `historyOf`, `ratingGames`, `buildTeams` (ratings.ts) y `levelCFor`, `recentFor`
-  (recent.ts), cubiertos ya por el golden del motor.
+  líneas), corte completo simulado en 4 escenarios y cierre simulado en 9 relojes, todo idéntico a main. Bloque 7 (6–7 dic): `fitRatings` quedó en pasos con nombre (diseño, refresco, Newton por bloque) y
+  los niveles B y C de la agenda pasaron a `historial.ts` (funciones puras); `recent.ts` solo lee y guarda. Motor y
+  corte simulado idénticos a main.
 - **Páginas** (6 dic 2026): las páginas de `src/routes` y `src/components` solo muestran; la lógica vive en módulos
   puros con pruebas (`valor-page.ts`, `apuesta.ts`, `ficha.ts`, `combo-page.ts`, `rival-page.ts`, `agenda-page.ts`,
   `modelo-page.ts`, `buscar-page.ts`, `cargar-page.ts`, `ligas-page.ts`, `riesgo-page.ts`, `texto.ts` y
