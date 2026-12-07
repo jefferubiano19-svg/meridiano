@@ -1,37 +1,33 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-07T13:28:12-05:00",
+ "updatedAt": "2026-12-07T14:08:20-05:00",
  "results": {
-  "settled": 1,
+  "settled": 0,
   "roi": {
-   "n": 1,
-   "mean": 1.2000000000000002,
+   "n": 0,
+   "mean": null,
    "low": null,
    "high": null
   },
-  "closed": 1,
+  "closed": 0,
   "clvHouse": {
-   "n": 1,
-   "mean": 0,
+   "n": 0,
+   "mean": null,
    "low": null,
    "high": null
   },
   "evClose": {
-   "n": 1,
-   "mean": 0.10012642580508002,
+   "n": 0,
+   "mean": null,
    "low": null,
    "high": null
   },
-  "verdict": "sin conclusión: 1 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
+  "verdict": "sin conclusión: 0 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 1,
-  "won": 1,
-  "expected": 0.5186721991701244
+  "settled": 0,
+  "won": 0,
+  "expected": 0
  },
- "picks": [],
- "stage": {
-  "since": "2026-12-07T12:00:00-05:00",
-  "archive": "data/archivo/etapa1/valor-k.json"
- }
+ "picks": []
 }
