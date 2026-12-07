@@ -29,24 +29,9 @@
   "won": 1,
   "expected": 0.5186721991701244
  },
- "picks": [
-  {
-   "matchId": "QgVDkrJq",
-   "home": "Barcelona SC",
-   "away": "Macará",
-   "competition": "ECUADOR: Liga Pro - Grupo de Campeonato",
-   "kickoff": "2026-12-06T16:30:00-05:00",
-   "market": "1x2",
-   "outcomeIndex": 0,
-   "house": "Stake",
-   "odds": 2.2,
-   "prob": 0.5186721991701244,
-   "minOdds": 2.133687472332891,
-   "ev": 0.1410788381742738,
-   "readAt": "2026-12-06T12:29:22-05:00",
-   "savedAt": "2026-12-06T14:06:08-05:00",
-   "source": "corte",
-   "rule": "k"
-  }
- ]
+ "picks": [],
+ "stage": {
+  "since": "2026-12-07T12:00:00-05:00",
+  "archive": "data/archivo/etapa1/valor-k.json"
+ }
 }

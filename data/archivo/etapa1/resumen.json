@@ -1,0 +1,62 @@
+{
+ "until": "2026-12-07T12:00:00-05:00",
+ "at": "2026-12-07T19:04:41.438Z",
+ "valorDelDia": {
+  "picks": 436,
+  "settled": 420,
+  "roi": {
+   "n": 420,
+   "mean": -0.07342857142857136,
+   "low": -0.20969813430578227,
+   "high": 0.06284099144863957
+  },
+  "closed": 356,
+  "clvHouse": {
+   "n": 268,
+   "mean": 0.07931955895729441,
+   "low": 0.06277283977861006,
+   "high": 0.09586627813597876
+  },
+  "evClose": {
+   "n": 356,
+   "mean": 0.04840001363939027,
+   "low": 0.03613046593245219,
+   "high": 0.060669561346328345
+  },
+  "verdict": "le ganan al cierre: hay ventaja medida",
+  "tally": {
+   "settled": 422,
+   "won": 150,
+   "expected": 179.6019549462204
+  }
+ },
+ "reglaK": {
+  "picks": 1,
+  "settled": 1,
+  "roi": {
+   "n": 1,
+   "mean": 1.2000000000000002,
+   "low": null,
+   "high": null
+  },
+  "closed": 1,
+  "clvHouse": {
+   "n": 1,
+   "mean": 0,
+   "low": null,
+   "high": null
+  },
+  "evClose": {
+   "n": 1,
+   "mean": 0.10012642580508002,
+   "low": null,
+   "high": null
+  },
+  "verdict": "sin conclusión: 1 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)",
+  "tally": {
+   "settled": 1,
+   "won": 1,
+   "expected": 0.5186721991701244
+  }
+ }
+}

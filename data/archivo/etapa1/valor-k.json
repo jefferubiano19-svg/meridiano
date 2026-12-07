@@ -1,0 +1,54 @@
+{
+ "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
+ "updatedAt": "2026-12-07T13:28:12-05:00",
+ "results": {
+  "settled": 1,
+  "roi": {
+   "n": 1,
+   "mean": 1.2000000000000002,
+   "low": null,
+   "high": null
+  },
+  "closed": 1,
+  "clvHouse": {
+   "n": 1,
+   "mean": 0,
+   "low": null,
+   "high": null
+  },
+  "evClose": {
+   "n": 1,
+   "mean": 0.10012642580508002,
+   "low": null,
+   "high": null
+  },
+  "verdict": "sin conclusión: 1 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
+ },
+ "tally": {
+  "settled": 1,
+  "won": 1,
+  "expected": 0.5186721991701244
+ },
+ "picks": [
+  {
+   "matchId": "QgVDkrJq",
+   "home": "Barcelona SC",
+   "away": "Macará",
+   "competition": "ECUADOR: Liga Pro - Grupo de Campeonato",
+   "kickoff": "2026-12-06T16:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 2.2,
+   "prob": 0.5186721991701244,
+   "minOdds": 2.133687472332891,
+   "ev": 0.1410788381742738,
+   "readAt": "2026-12-06T12:29:22-05:00",
+   "savedAt": "2026-12-06T14:06:08-05:00",
+   "source": "corte",
+   "rule": "k"
+  }
+ ],
+ "archivedAt": "2026-12-07T19:04:41.437Z",
+ "note": "Etapa 1: selecciones registradas antes de 2026-12-07T12:00:00-05:00. Archivo sin cambios."
+}
