@@ -27,6 +27,8 @@ import nationEloFile from "../../../data/nation-elo.json";
 import ratingsFile from "../../../data/ratings.json";
 import ruleKFile from "../../../data/valor-k.json";
 import pinnacleFile from "../../../data/pinnacle.json";
+import stageOneFile from "../../../data/archivo/etapa1/resumen.json";
+import { stageOneText } from "./etapas";
 import type { Review } from "./review";
 import { pinnacleText, ruleKSummary } from "./regla-k-page";
 
@@ -652,5 +654,6 @@ export function modeloBundle(): ModeloBundle {
     })(),
     ruleK: ruleKSummary(ruleKFile),
     pinnacle: pinnacleText(pinnacleFile),
+    stageOne: stageOneText(stageOneFile),
   };
 }

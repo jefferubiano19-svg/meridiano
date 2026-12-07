@@ -144,6 +144,19 @@ function ModelPage() {
         <RuleKSection ruleK={bundle.ruleK} />
       </Section>
 
+      {bundle.stageOne ? (
+        <Section title="Etapa 1 (hasta el 7 dic 2026, archivada)">
+          <div className="space-y-2 text-sm leading-relaxed text-muted">
+            <p>
+              Desde el 7 dic 2026 a las 12:00 la medición empieza de cero con el código nuevo: las cifras de arriba son solo de
+              la etapa 2. Lo anterior quedó guardado sin cambios; este es su resultado final.
+            </p>
+            <p>{bundle.stageOne.v2}</p>
+            <p>{bundle.stageOne.k}</p>
+          </div>
+        </Section>
+      ) : null}
+
       {bundle.pinnacle ? (
         <Section title="Contra el cierre de Pinnacle">
           <div className="space-y-2 text-sm leading-relaxed text-muted">

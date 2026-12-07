@@ -172,4 +172,6 @@ export interface ModeloBundle {
   ruleK: import("./regla-k-page").RuleKSummary | null;
   /** Valor contra el cierre de Pinnacle (data/pinnacle.json). Null sin cierres. */
   pinnacle: { v2: string; k: string } | null;
+  /** Resumen final de la etapa 1 (hasta el 7 dic 2026, archivada). */
+  stageOne: { v2: string; k: string } | null;
 }
