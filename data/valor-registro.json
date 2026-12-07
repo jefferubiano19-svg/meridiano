@@ -1,8 +1,1 @@
-{
- "picks": [],
- "rule": "Selecciones de «Valor del día» (mejor cuota de 3+ casas entre +3 % y +15 % sobre el consenso de las casas; desde el 5 nov 2026, regla v2: solo resultados de 40 % o más). Una fila por partido, mercado y resultado, guardada la primera vez que aparece; no se edita.",
- "stage": {
-  "since": "2026-12-07T12:00:00-05:00",
-  "archive": "data/archivo/etapa1/valor-registro.json"
- }
-}
+{"picks":[],"rule":"Selecciones de «Valor del día» (mejor cuota de 3+ casas entre +3 % y +15 % sobre el consenso de las casas; desde el 5 nov 2026, regla v2: solo resultados de 40 % o más). Una fila por partido, mercado y resultado, guardada la primera vez que aparece; no se edita.","stage":{"since":"2026-12-07T12:00:00-05:00","archive":"data/archivo/etapa1/valor-registro.json"}}
