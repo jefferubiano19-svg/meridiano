@@ -203,3 +203,12 @@ export async function readClosings(targets: readonly (PickForClosing & { sportKe
   }
   return result;
 }
+
+/** ¿La clave funciona? Usa la lista de ligas, que no gasta créditos. */
+export async function checkKey(key: string, fetchFn: FetchLike): Promise<{ ok: true; active: number } | { ok: false; error: string }> {
+  try {
+    return { ok: true, active: (await activeSports(key, fetchFn)).size };
+  } catch (error) {
+    return { ok: false, error: String((error as Error)?.message ?? error) };
+  }
+}

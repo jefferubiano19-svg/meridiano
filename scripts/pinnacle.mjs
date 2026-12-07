@@ -3,7 +3,7 @@
 // Escribe data/pinnacle.json: cierres por partido, créditos restantes y el valor de cada regla contra Pinnacle.
 // La clave nunca se escribe en archivos ni en la salida.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { closingTargets, pinnacleEdge, readClosings } from "../src/lib/football/pinnacle.ts";
+import { checkKey, closingTargets, pinnacleEdge, readClosings } from "../src/lib/football/pinnacle.ts";
 
 const ROOT = new URL("../data/", import.meta.url);
 const read = (name, fallback) => (existsSync(new URL(name, ROOT)) ? JSON.parse(readFileSync(new URL(name, ROOT), "utf8")) : fallback);
@@ -26,6 +26,12 @@ if (!key) {
   if (Date.parse(file.usage.at ?? "") < now - 7 * 24 * 3600 * 1000) file.usage.remaining = null;
 } else {
   const targets = closingTargets([...v2, ...k], now);
+  // Sin partidos que leer, se comprueba la clave cada 6 h con la lista de ligas (no gasta créditos).
+  if (!targets.length && !(Date.parse(file.check?.at ?? "") > now - 6 * 3600 * 1000)) {
+    const check = await checkKey(key, (url) => fetch(url, { signal: AbortSignal.timeout(20000) }));
+    file.check = { at: new Date(now).toISOString(), ...check, ...(check.ok ? {} : { error: hide(check.error) }) };
+    console.log(`pinnacle: clave ${check.ok ? `bien (${check.active} ligas activas)` : `con error: ${hide(check.error)}`}.`);
+  }
   try {
     const result = await readClosings(targets, key, now, (url) => fetch(url, { signal: AbortSignal.timeout(20000) }));
     Object.assign(file.byMatch, result.byMatch);

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { closingTargets, matchEvent, pinnacleEdge, pinnacleOdds, readClosings, sameTeam, sportKeyFor, teamTokens } from "./pinnacle";
+import { checkKey, closingTargets, matchEvent, pinnacleEdge, pinnacleOdds, readClosings, sameTeam, sportKeyFor, teamTokens } from "./pinnacle";
 
 describe("liga de la agenda → clave de The Odds API", () => {
   it("las ligas conocidas", () => {
@@ -171,5 +171,16 @@ describe("lectura con The Odds API (fetch simulado)", () => {
     const result = await readClosings([], "CLAVE", now, fakeFetch);
     assert.equal(calls.length, before);
     assert.deepEqual(result.byMatch, {});
+  });
+});
+
+describe("comprobar la clave sin gastar créditos", () => {
+  it("con la lista de ligas responde bien y dice cuántas están activas", async () => {
+    const ok = async () => new Response(JSON.stringify([{ key: "soccer_epl", active: true }, { key: "soccer_x", active: false }, { key: "soccer_y" }]), { status: 200 });
+    assert.deepEqual(await checkKey("CLAVE", ok), { ok: true, active: 2 });
+  });
+  it("con clave mala dice el código, sin mostrar la clave", async () => {
+    const bad = async () => new Response("{}", { status: 401 });
+    assert.deepEqual(await checkKey("CLAVE", bad), { ok: false, error: "lista de ligas: HTTP 401" });
   });
 });
