@@ -235,6 +235,16 @@ de acciones, commits pequeños que dicen por qué, qué y cómo se probó).
   los mismos archivos y correos. Cambios de comportamiento a propósito: «Mis apuestas» compara con la mínima a 2
   decimales como `/valor`; el valor al cierre del 1X2 usa el consenso normalizado como el registro (+4,29 % → +4,25 %
   en 205 cierres el 23 nov).
+- **Corte, cierre y motor** (6 dic 2026, bloques 3, 4 y 5): `scripts/corte.mjs` solo lee, escribe y llama; las
+  decisiones viven en módulos puros con pruebas: `cierre-plan.ts` (cierre de cada hora), `valor-dia.ts`, `lite.ts`,
+  `corte-agenda.ts`, `corte-cuotas.ts`, `corte-marcas.ts`, `corte-predicciones.ts`. El motor quedó partido:
+  `analyzeFixture` (complejidad 102 → CRAP 3) con los goles esperados en `fixture-goals.ts`, el marcador en
+  `score-cells.ts` (antes copiado en engine y recent-math), `publish.ts` recibe la lectura del partido, `dixon.ts` con
+  una sola tarjeta. `numeros.ts` tiene la mediana y el log-odds (estaban copiados en 4 archivos); `mercados.ts` tiene
+  `isColombian` y `shortHouse`. Prueba de identidad: golden de valor y revisión byte a byte, golden del motor (~415.000
+  líneas), corte completo simulado en 4 escenarios y cierre simulado en 9 relojes, todo idéntico a main. Pendiente para
+  otro bloque: `fitRatings`, `historyOf`, `ratingGames`, `buildTeams` (ratings.ts) y `levelCFor`, `recentFor`
+  (recent.ts), cubiertos ya por el golden del motor.
 - **Páginas** (6 dic 2026): las páginas de `src/routes` y `src/components` solo muestran; la lógica vive en módulos
   puros con pruebas (`valor-page.ts`, `apuesta.ts`, `ficha.ts`, `combo-page.ts`, `rival-page.ts`, `agenda-page.ts`,
   `modelo-page.ts`, `buscar-page.ts`, `cargar-page.ts`, `ligas-page.ts`, `riesgo-page.ts`, `texto.ts` y

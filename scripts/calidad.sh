@@ -12,6 +12,7 @@ cd "$(dirname "$0")/.."
 TOOLS="${CALIDAD_TOOLS:-.tools}"
 CORE=(
   src/lib/football/mercados.ts
+  src/lib/football/numeros.ts
   src/lib/football/valor.ts
   src/lib/football/review.ts
   src/lib/football/regla-k.ts
@@ -32,9 +33,24 @@ CORE=(
   src/lib/football/ligas-page.ts
   src/lib/football/riesgo-page.ts
   src/lib/store/mis-apuestas-resumen.ts
+  # Corte y cierre (bloques 3 y 4) y motor (bloque 5), 6 dic 2026.
+  src/lib/football/cierre-plan.ts
+  src/lib/football/valor-dia.ts
+  src/lib/football/lite.ts
+  src/lib/football/corte-agenda.ts
+  src/lib/football/corte-cuotas.ts
+  src/lib/football/corte-marcas.ts
+  src/lib/football/corte-predicciones.ts
+  src/lib/football/model.ts
+  src/lib/football/fixture-goals.ts
+  src/lib/football/engine.ts
+  src/lib/football/score-cells.ts
+  src/lib/football/recent-math.ts
+  src/lib/football/publish.ts
+  src/lib/football/dixon.ts
 )
 # Revisadas por duplicados junto con el núcleo.
-DRY_ALSO=(src/lib/football/engine.ts)
+DRY_ALSO=()
 
 declare -A PIN=(
   [crapper]=c757ec79a6c15dc815238bbd9c2f4601eb54d3cc
