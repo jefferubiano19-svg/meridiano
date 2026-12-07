@@ -88,13 +88,4 @@ jobs:
       - name: Guardar cierres, vigentes, valor-hora, avisos, regla K y Pinnacle
         if: steps.hay.outputs.n != '0'
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json data/valor-k.json data/pinnacle.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Cuotas de cierre, vigentes y búsqueda de valor"
-          for intento in 1 2 3; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break
-            echo "push falló (intento $intento); se reintenta en 15 s"
-            sleep 15
-          done
+          bash scripts/guardar-datos.sh "Cuotas de cierre, vigentes y búsqueda de valor" data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json data/valor-k.json data/pinnacle.json

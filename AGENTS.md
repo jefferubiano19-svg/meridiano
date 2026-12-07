@@ -250,6 +250,7 @@ de acciones, commits pequeños que dicen por qué, qué y cómo se probó).
   los mismos archivos y correos. Cambios de comportamiento a propósito: «Mis apuestas» compara con la mínima a 2
   decimales como `/valor`; el valor al cierre del 1X2 usa el consenso normalizado como el registro (+4,29 % → +4,25 %
   en 205 cierres el 23 nov).
+- **Guardar datos** (7 dic 2026): corte y cierre suben `data/` con `scripts/guardar-datos.sh`. El 7 dic el corte de las 12:00 chocó con un cierre en `valor-k.json` (los dos lo escriben), el rebase quedó a medias, el paso salió en verde y se perdió el corte. Ahora, si un archivo choca, gana lo ya publicado en ese archivo y el resto se conserva; `valor-k.json` se recalcula después; si no se puede subir en 3 intentos, el paso falla en rojo.
 - **Corte, cierre y motor** (6 dic 2026, bloques 3, 4 y 5): `scripts/corte.mjs` solo lee, escribe y llama; las
   decisiones viven en módulos puros con pruebas: `cierre-plan.ts` (cierre de cada hora), `valor-dia.ts`, `lite.ts`,
   `corte-agenda.ts`, `corte-cuotas.ts`, `corte-marcas.ts`, `corte-predicciones.ts`. El motor quedó partido:

@@ -49,16 +49,8 @@ jobs:
       - name: Guardar /data
         if: always()
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
-          git diff --cached --quiet || git commit -m "Corte de datos"
-          # Si alguien subió código mientras corría el corte, se trae primero y luego se sube (3 intentos).
-          for intento in 1 2 3; do
-            git pull --rebase origin "${GITHUB_REF_NAME}" && git push && break
-            echo "push falló (intento $intento); se reintenta en 15 s"
-            sleep 15
-          done
+          # Si otro job subió mientras corría el corte, se trae lo publicado y se sube sin perder nada (ver el script).
+          bash scripts/guardar-datos.sh "Corte de datos" data
       - name: Publicar en Vercel
         if: always()
         # -f: si Vercel responde con error, el paso queda en rojo y el vigía lo vuelve a pedir.
