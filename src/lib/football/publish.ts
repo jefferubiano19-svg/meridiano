@@ -446,6 +446,12 @@ function nationReasons(reasons: string[], nation: NationModel | null): string[] 
   ];
 }
 
+/** Elo que se muestra: el de eloratings.net si es selección; si no, el de la ficha. */
+export function eloOf(analysis: Pick<MatchAnalysis, "eloHome" | "eloAway">, nation: NationModel | null): Pick<MatchAnalysis, "eloHome" | "eloAway"> {
+  if (!nation) return { eloHome: analysis.eloHome, eloAway: analysis.eloAway };
+  return { eloHome: nation.eloHome, eloAway: nation.eloAway };
+}
+
 export function presentAnalysis(matchId: string, analysis: MatchAnalysis, kickoff?: string): MatchAnalysis {
   const { nation, model, goals, pub } = presented(matchId, analysis);
   return {
@@ -459,8 +465,7 @@ export function presentAnalysis(matchId: string, analysis: MatchAnalysis, kickof
       draw: fairOf(pub.published.draw),
       away: fairOf(pub.published.away),
     },
-    eloHome: nation?.eloHome ?? analysis.eloHome,
-    eloAway: nation?.eloAway ?? analysis.eloAway,
+    ...eloOf(analysis, nation),
     ...valueView(pub, openAt(kickoff), analysis),
     reasons: nationReasons(analysis.reasons, nation),
   };

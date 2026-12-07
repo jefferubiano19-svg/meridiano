@@ -4,6 +4,7 @@ import {
   bestOdds,
   bestOddsOf,
   blendMarket,
+  eloOf,
   bookPrice,
   fairOf,
   goalMarkets,
@@ -343,6 +344,11 @@ describe("lo que muestra la ficha", () => {
     assert.deepEqual(recent.p1x2, card.p1x2);
     assert.equal(recent.fairAway, fairOf(card.p1x2.away));
     assert.equal(recent.lambdaHome, card.lambdaHome);
+  });
+  it("selecciones: el Elo de eloratings.net reemplaza el de la ficha", () => {
+    const nation = { eloHome: 1900, eloAway: 1650 } as Parameters<typeof eloOf>[1];
+    assert.deepEqual(eloOf({ eloHome: null, eloAway: 1500 }, nation), { eloHome: 1900, eloAway: 1650 });
+    assert.deepEqual(eloOf({ eloHome: null, eloAway: 1500 }, null), { eloHome: null, eloAway: 1500 });
   });
   it("selecciones: goles, más/menos y ambos marcan del modelo de Elo", () => {
     const nation = { lambdaHome: 2, lambdaAway: 0.7, pOver25: 0.48, pBttsYes: 0.41 } as Parameters<typeof goalMarkets>[1];
