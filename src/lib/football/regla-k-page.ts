@@ -1,0 +1,35 @@
+/* Textos de la regla K EN PRUEBA para la página Modelo (data/valor-k.json, escrito por scripts/regla-k.mjs). */
+import { money } from "./modelo-page";
+import type { Stat } from "./review";
+
+export interface RuleKSummary {
+  picks: number;
+  tally: { settled: number; won: number; expected: number };
+  roi: Stat;
+  closed: number;
+  evClose: Stat;
+}
+
+/** Resumen de data/valor-k.json; null si el archivo no trae la medición. */
+export function ruleKSummary(file: unknown): RuleKSummary | null {
+  const k = file as { picks?: unknown[]; results?: { roi?: Stat; closed?: number; evClose?: Stat }; tally?: RuleKSummary["tally"] } | null;
+  if (!Array.isArray(k?.picks) || !k.results?.roi || !k.results.evClose || !k.tally) return null;
+  return { picks: k.picks.length, tally: k.tally, roi: k.results.roi, closed: k.results.closed ?? 0, evClose: k.results.evClose };
+}
+
+const decimal = (value: number) => value.toFixed(1).replace(".", ",");
+
+/** Textos de la sección; null si no hay archivo. */
+export function ruleKText(k: RuleKSummary | null) {
+  if (!k) return null;
+  const { settled, won, expected } = k.tally;
+  const played = settled ? `${settled} jugadas: ${won} ganadas contra ${decimal(expected)} esperadas.` : "ninguna jugada todavía.";
+  const registered = k.picks === 1 ? "1 selección registrada" : `${k.picks} selecciones registradas`;
+  return {
+    count: `${registered} desde el 06/12/2026; ${played}`,
+    close: `Contra el consenso de cierre, por apuesta: ${k.evClose.mean == null ? "sin datos" : money(k.evClose)}, en ${k.closed} con cierre.`,
+    roi: `Resultado apostando lo mismo a cada una: ${k.roi.mean == null ? "sin datos." : `${money(k.roi)} por apuesta, en ${settled} jugadas.`}`,
+    warning:
+      "No es para apostar: se mide aparte y se decide con la misma regla que «Valor del día» (300 y 500 jugadas). Regla de Kaunitz, Zhong y Kreiner (2017): probabilidad = 1 / promedio de las cuotas de 3+ casas; se marca si la mejor cuota supera 1 / (probabilidad − 0,05).",
+  };
+}

@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { cleanOffers, K_ALPHA, kPicks, newKRows } from "./regla-k";
+import { cleanOffers, K_ALPHA, kPicks, kTally, newKRows } from "./regla-k";
 
 /* Regla K (en prueba desde el 6 dic 2026), de Kaunitz, Zhong y Kreiner (2017): la probabilidad de cada resultado es
  * 1 / media de las cuotas de las casas; se apuesta si la mejor cuota supera 1 / (probabilidad − 0,05). */
@@ -131,5 +131,38 @@ describe("registro de la regla K", () => {
     assert.equal(rows.length, 1);
     assert.equal(rows[0].source, "hora");
     assert.deepEqual(newKRows([old, { ...read("A", "2026-12-06T09:00:00-05:00"), books: old.books }], agenda, new Set(), now, "S"), []);
+  });
+});
+
+describe("ganadas contra esperadas de la regla K", () => {
+  const agenda = new Map([
+    ["A", ["A", "2026-12-06T18:00:00-05:00", "L", "H", "V", "finalizado", 2, 1] as const],
+    ["B", ["B", "2026-12-06T18:00:00-05:00", "L", "H", "V", "finalizado", 0, 0] as const],
+    ["C", ["C", "2026-12-06T18:00:00-05:00", "L", "H", "V", "por-jugar", null, null] as const],
+  ]);
+  it("cuenta solo los partidos finalizados con marcador", () => {
+    const picks = [
+      { matchId: "A", outcomeIndex: 0, prob: 0.5 },
+      { matchId: "B", outcomeIndex: 2, prob: 0.3 },
+      { matchId: "C", outcomeIndex: 1, prob: 0.25 },
+      { matchId: "Z", outcomeIndex: 1, prob: 0.25 },
+    ];
+    const tally = kTally(picks, agenda);
+    assert.equal(tally.settled, 2);
+    assert.equal(tally.won, 1);
+    assert.ok(Math.abs(tally.expected - 0.8) < 1e-12);
+  });
+  it("no cuenta un partido finalizado sin marcador ni uno en juego con marcador", () => {
+    const more = new Map([
+      ["D", ["D", "2026-12-06T18:00:00-05:00", "L", "H", "V", "finalizado", null, null] as const],
+      ["E", ["E", "2026-12-06T18:00:00-05:00", "L", "H", "V", "en-juego", 1, 0] as const],
+      ["F", ["F", "2026-12-06T18:00:00-05:00", "L", "H", "V", "finalizado", 1, null] as const],
+    ]);
+    const picks = ["D", "E", "F"].map((matchId) => ({ matchId, outcomeIndex: 0, prob: 0.5 }));
+    assert.deepEqual(kTally(picks, more), { settled: 0, won: 0, expected: 0 });
+  });
+  it("el empate gana si se apostó al empate", () => {
+    assert.equal(kTally([{ matchId: "B", outcomeIndex: 1, prob: 0.3 }], agenda).won, 1);
+    assert.equal(kTally([{ matchId: "A", outcomeIndex: 2, prob: 0.3 }], agenda).won, 0);
   });
 });

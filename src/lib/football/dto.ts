@@ -168,4 +168,6 @@ export interface ModeloBundle {
   tables: { competition: string; readAtBogota: string | null; teams: number }[];
   ratings: { asOf: string | null; teams: number; games: number };
   nationEloAt: string | null;
+  /** Regla K EN PRUEBA (data/valor-k.json). Null si aún no hay. */
+  ruleK: import("./regla-k-page").RuleKSummary | null;
 }

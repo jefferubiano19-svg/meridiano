@@ -146,3 +146,27 @@ export function newKRows(reads: KRead[], agendaById: ReadonlyMap<string, KAgenda
   }
   return out;
 }
+
+/** Resultado 1X2 de un partido finalizado con marcador; null si todavía no se puede liquidar. */
+function winnerOf(row: KAgendaRow | undefined): 0 | 1 | 2 | null {
+  if (!row || row[5] !== "finalizado" || typeof row[6] !== "number" || typeof row[7] !== "number") return null;
+  return row[6] > row[7] ? 0 : row[6] === row[7] ? 1 : 2;
+}
+
+/** Ganadas contra esperadas (suma de las probabilidades) de las selecciones ya jugadas. */
+export function kTally(
+  picks: readonly { matchId: string; outcomeIndex: number; prob: number }[],
+  agendaById: ReadonlyMap<string, KAgendaRow>,
+): { settled: number; won: number; expected: number } {
+  let settled = 0;
+  let won = 0;
+  let expected = 0;
+  for (const pick of picks) {
+    const winner = winnerOf(agendaById.get(pick.matchId));
+    if (winner == null) continue;
+    settled += 1;
+    expected += pick.prob;
+    if (winner === pick.outcomeIndex) won += 1;
+  }
+  return { settled, won, expected };
+}

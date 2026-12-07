@@ -21,6 +21,7 @@ import {
   verdict,
 } from "@/lib/football/modelo-page";
 import { loadModelo } from "@/lib/football/pages";
+import { ruleKText } from "@/lib/football/regla-k-page";
 import type { Light, Review } from "@/lib/football/review";
 
 export const Route = createFileRoute("/modelo")({ component: ModelPage });
@@ -139,6 +140,10 @@ function ModelPage() {
         <ValueSection review={review} />
       </Section>
 
+      <Section title="Regla K (en prueba)">
+        <RuleKSection ruleK={bundle.ruleK} />
+      </Section>
+
       <HowSection />
 
       <details className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">
@@ -176,6 +181,21 @@ function ValueSection({ review }: { review: Review | null }) {
         No entra en «Valor del día» hasta que tenga 100 jugados con resultado positivo.
         Con pocas apuestas este número varía muchísimo; por eso manda la comparación con el cierre.
       </p>
+    </div>
+  );
+}
+
+function RuleKSection({ ruleK }: { ruleK: ModeloBundle["ruleK"] }) {
+  const text = ruleKText(ruleK);
+  if (!text) return <p className="text-sm text-muted">Se mide desde el próximo corte.</p>;
+  return (
+    <div className="space-y-2 text-sm leading-relaxed text-muted">
+      <p>
+        <strong className="text-fg">{text.warning}</strong>
+      </p>
+      <p>{text.count}</p>
+      <p>{text.close}</p>
+      <p>{text.roi}</p>
     </div>
   );
 }

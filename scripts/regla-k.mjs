@@ -2,7 +2,7 @@
 // aparte. Corre después del corte (corte.yml) y del cierre de cada hora (cierre.yml). No manda correos ni toca
 // «Valor del día». No es para apostar: se decide con la misma regla de 300/500.
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { kKey, newKRows } from "../src/lib/football/regla-k.ts";
+import { kKey, kTally, newKRows } from "../src/lib/football/regla-k.ts";
 import { agendaIndex, resultsOf } from "../src/lib/football/review.ts";
 import { mergeClosings } from "../src/lib/football/cierres.ts";
 
@@ -42,6 +42,7 @@ writeFileSync(
         "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
       updatedAt: savedAt,
       results: resultsOf(all, agendaIndex(agenda), closings),
+      tally: kTally(all, agendaIndex(agenda)),
       picks: all,
     },
     null,
