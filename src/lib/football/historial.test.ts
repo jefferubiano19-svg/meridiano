@@ -67,6 +67,7 @@ describe("clave de equipo (país, rama y nombre)", () => {
   it("el prefijo en español es el mismo país que en inglés", () => {
     assert.equal(teamKeyFor(places, "Arsenal", "INGLATERRA: Premier League"), "ENGLAND|m|arsenal");
     assert.equal(placeOf("ITALIA: Serie A"), "ITALY");
+    assert.equal(placeOf("X: Liga"), "X");
   });
 
   it("exónimos: el nombre en español y en inglés dan la misma clave", () => {
@@ -108,6 +109,7 @@ describe("partidos de los ratings globales (Nivel B)", () => {
           [sec("2026-11-01T15:20:00Z"), PL, "Chelsea", 2, 1],
           [sec("2026-10-20T15:00:00Z"), "", "Fulham", 1, 1],
           [ms("2026-10-13T15:00:00Z"), UCL, "Inter", 0, 3],
+          [sec("2026-10-08T15:00:00Z"), "ITALY: Serie A", "Milan", 2, 2],
           [null, PL, "Wolves", 4, 0],
           [sec("2026-10-06T15:00:00Z"), PL, null, 4, 0],
           [sec("2026-09-29T15:00:00Z"), PL, "Arsenal FC", 4, 0],
@@ -121,6 +123,7 @@ describe("partidos de los ratings globales (Nivel B)", () => {
       { ts: ms("2026-11-01T15:00:00Z"), home: "ENGLAND|m|arsenal", away: "ENGLAND|m|chelsea", hg: 2, ag: 1, venue: 1, comp: PL },
       { ts: ms("2026-10-20T15:00:00Z"), home: "ENGLAND|m|arsenal", away: "ENGLAND|m|fulham", hg: 1, ag: 1, venue: 0, comp: "" },
       { ts: ms("2026-10-13T15:00:00Z"), home: "ENGLAND|m|arsenal", away: "ENGLAND|m|inter", hg: 0, ag: 3, venue: 0, comp: UCL },
+      { ts: ms("2026-10-08T15:00:00Z"), home: "ENGLAND|m|arsenal", away: "ITALY|m|milan", hg: 2, ag: 2, venue: 0, comp: "ITALY: Serie A" },
       { ts: ms("2026-10-25T12:00:00Z"), home: "ENGLAND|m|everton", away: "ENGLAND|m|leeds", hg: 2, ag: 2, venue: 0, comp: PL },
     ]);
   });
@@ -134,8 +137,13 @@ describe("partidos de los ratings globales (Nivel B)", () => {
 
 describe("historial de un partido (Nivel C)", () => {
   const KICKOFF = "2026-11-10T20:00:00Z";
-  const rows = [
+  const rows: AgendaRow[] = [
     row("m0", "2026-10-18T15:00:00Z", PL, "Arsenal", "Leeds", 3, 0),
+    // El mismo partido que la última de la ficha, en la agenda una hora después: no se cuenta dos veces.
+    row("m7", "2026-10-25T16:00:00Z", PL, "Arsenal", "Everton", 1, 1),
+    // En juego, o con goles que no son número: no son resultados.
+    ["m8", "2026-11-07T15:00:00Z", PL, "Arsenal", "Leeds", "en-juego", 1, 0, null, null],
+    ["m9", "2026-11-08T15:00:00Z", PL, "Arsenal", "Leeds", "finalizado", "2" as unknown as number, 0, null, null],
     row("m1", "2026-11-01T15:00:00Z", PL, "Arsenal", "Spurs", 2, 0),
     row("m2", "2026-11-05T15:00:00Z", PL, "Wolves", "Arsenal", 1, 1),
     row("m5", "2026-11-06T15:00:00Z", PL, "Chelsea", "Everton", 0, 0),
@@ -210,6 +218,11 @@ describe("historial de un partido (Nivel C)", () => {
     assert.deepEqual(historyOf(index, "Chelsea", PL, ms(KICKOFF), own, noTable), expected);
   });
 
+  it("una tabla de 3 fechas ya sirve de base", () => {
+    const three = historyOf(index, "Chelsea", PL, ms(KICKOFF), byId.m3.a, () => ({ ...chelseaTable, gp: 3 }));
+    assert.deepEqual([three?.n, three?.fromTable], [4, true]);
+  });
+
   it("nunca entra un partido jugado después del inicio ni en la hora antes", () => {
     for (const kickoff of ["2026-10-30T00:00:00Z", "2026-11-05T15:59:00Z", "2026-11-05T16:00:01Z", KICKOFF, "2026-11-20T00:00:00Z"]) {
       for (const name of ["Arsenal", "Chelsea"]) {
@@ -218,7 +231,9 @@ describe("historial de un partido (Nivel C)", () => {
       }
     }
     assert.equal(historyOf(index, "Arsenal", PL, ms("2026-11-05T15:59:00Z"), null, noTable)?.n, 4);
+    assert.equal(historyOf(index, "Arsenal", PL, ms("2026-11-05T16:00:00Z"), null, noTable)?.n, 4);
     assert.equal(historyOf(index, "Arsenal", PL, ms("2026-11-05T16:00:01Z"), null, noTable)?.n, 5);
+    assert.equal(historyOf(index, "Chelsea", PL, ms(KICKOFF), read([[sec(KICKOFF), PL, "Mismo", 9, 9]]), noTable), null);
   });
 
   it("si la lectura propia es más nueva que las anteriores, es la base", () => {
@@ -227,7 +242,22 @@ describe("historial de un partido (Nivel C)", () => {
       [sec("2026-11-02T15:00:00Z"), PL, "Spurs", 1, 0],
       [sec("2026-10-26T15:00:00Z"), PL, "Spurs", 1, 0],
     ]);
-    assert.deepEqual(historyOf(index, "Arsenal", PL, ms(KICKOFF), own, noTable)?.games.map((g) => g.opponent), ["Spurs", "Spurs", "Spurs"]);
+    assert.deepEqual(historyOf(index, "Arsenal", PL, ms(KICKOFF), own, () => chelseaTable)?.games.map((g) => g.opponent), ["Spurs", "Spurs", "Spurs"]);
+  });
+
+  it("si la lectura propia llega hasta el mismo día que una anterior, queda la propia", () => {
+    const twin = read([
+      [sec("2026-10-25T15:00:00Z"), PL, "Otro", 4, 4],
+      [sec("2026-10-20T15:00:00Z"), PL, "Otro", 4, 4],
+      [sec("2026-10-15T15:00:00Z"), PL, "Otro", 4, 4],
+    ]);
+    assert.deepEqual(historyOf(index, "Arsenal", PL, ms(KICKOFF), twin, noTable)?.games.map((g) => g.opponent), ["Wolves", "Spurs", "Otro", "Otro", "Otro"]);
+  });
+
+  it("la ficha leída del mismo partido solo cuenta como lectura propia", () => {
+    const same = indexAgenda([row("k", KICKOFF, PL, "Arsenal", "Chelsea")], { k: { h: arsenalRead, a: null } });
+    assert.equal(historyOf(same, "Arsenal", PL, ms(KICKOFF), null, noTable), null);
+    assert.equal(historyOf(same, "Arsenal", PL, ms(KICKOFF), arsenalRead, noTable)?.n, 3);
   });
 
   it("equipo sin historial: nulo; los partidos sin hora quedan al final", () => {
@@ -251,11 +281,15 @@ describe("historial de un partido (Nivel C)", () => {
     assert.equal(recentOf(lonely, "z", noTable), undefined);
     const withRead = indexAgenda([row("z", KICKOFF, PL, "Uno", "Dos")], { z: { h: null, a: null } });
     assert.deepEqual(recentOf(withRead, "z", noTable), { home: null, away: null });
+    const oneSide = indexAgenda([row("y", "2026-11-01T15:00:00Z", PL, "Uno", "Tres", 1, 0), row("z", KICKOFF, PL, "Uno", "Dos"), row("w", KICKOFF, PL, "Dos", "Uno")], {});
+    assert.deepEqual([recentOf(oneSide, "z", noTable)?.home?.n, recentOf(oneSide, "z", noTable)?.away], [1, null]);
+    assert.deepEqual([recentOf(oneSide, "w", noTable)?.home, recentOf(oneSide, "w", noTable)?.away?.n], [null, 1]);
   });
 
   it("par de fichas leídas: los dos lados con al menos un partido", () => {
     assert.equal(hasPair(byId, "m3"), false);
     assert.equal(hasPair({ x: { h: arsenalRead, a: arsenalRead } }, "x"), true);
+    assert.equal(hasPair({}, "no-esta"), false);
     assert.equal(hasPair({ x: { h: arsenalRead, a: { ...arsenalRead, n: 0 } } }, "x"), false);
     assert.equal(hasPair(byId, "nadie"), false);
     assert.equal(sideOf(null), null);

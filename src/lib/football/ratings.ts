@@ -122,17 +122,13 @@ function designOf(games: RatingGame[], nowMs: number, params: RatingParams): Des
   const train = games.filter((game) => game.ts < nowMs && nowMs - game.ts <= windowMs);
   const n = train.length;
   const xi = Math.log(2) / params.halfLifeDays;
-  const d: Design = {
+  const byGame = {
     n,
-    teams: new Map(),
-    comps: new Map(),
-    groups: new Map(),
-    teamGroup: new Int32Array(0),
+    teams: new Map<string, number>(),
+    comps: new Map<string, number>(),
     hi: new Int32Array(n),
     ai: new Int32Array(n),
     ci: new Int32Array(n),
-    ghi: new Int32Array(n),
-    gai: new Int32Array(n),
     w: new Float64Array(n),
     vh: new Float64Array(n),
     va: new Float64Array(n),
@@ -140,22 +136,21 @@ function designOf(games: RatingGame[], nowMs: number, params: RatingParams): Des
     ya: new Float64Array(n),
   };
   train.forEach((game, i) => {
-    d.hi[i] = indexOf(d.teams, game.home);
-    d.ai[i] = indexOf(d.teams, game.away);
-    d.ci[i] = indexOf(d.comps, game.comp);
-    d.w[i] = Math.exp((-xi * (nowMs - game.ts)) / DAY_MS);
-    d.vh[i] = game.venue ? 1 : params.unknownVenue;
-    d.va[i] = game.venue ? 0 : params.unknownVenue;
-    d.yh[i] = game.hg;
-    d.ya[i] = game.ag;
+    byGame.hi[i] = indexOf(byGame.teams, game.home);
+    byGame.ai[i] = indexOf(byGame.teams, game.away);
+    byGame.ci[i] = indexOf(byGame.comps, game.comp);
+    byGame.w[i] = Math.exp((-xi * (nowMs - game.ts)) / DAY_MS);
+    byGame.vh[i] = game.venue ? 1 : params.unknownVenue;
+    byGame.va[i] = game.venue ? 0 : params.unknownVenue;
+    byGame.yh[i] = game.hg;
+    byGame.ya[i] = game.ag;
   });
-  d.teamGroup = new Int32Array(d.teams.size);
-  for (const [key, t] of d.teams) d.teamGroup[t] = indexOf(d.groups, groupOf(key));
-  for (let i = 0; i < n; i += 1) {
-    d.ghi[i] = d.teamGroup[d.hi[i]];
-    d.gai[i] = d.teamGroup[d.ai[i]];
-  }
-  return d;
+  const groups = new Map<string, number>();
+  const teamGroup = new Int32Array(byGame.teams.size);
+  for (const [key, t] of byGame.teams) teamGroup[t] = indexOf(groups, groupOf(key));
+  const ghi = byGame.hi.map((t) => teamGroup[t]);
+  const gai = byGame.ai.map((t) => teamGroup[t]);
+  return { ...byGame, groups, teamGroup, ghi, gai };
 }
 
 function startFit(d: Design): Fit {

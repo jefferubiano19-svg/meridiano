@@ -50,6 +50,10 @@ CORE=(
   src/lib/football/recent-math.ts
   src/lib/football/publish.ts
   src/lib/football/dixon.ts
+  # Niveles B y C (bloque 7, 6 dic 2026): ratings globales, historial de cada equipo y la cadena A → B → C.
+  src/lib/football/ratings.ts
+  src/lib/football/historial.ts
+  src/lib/football/recent.ts
 )
 # Revisadas por duplicados junto con el núcleo.
 DRY_ALSO=()

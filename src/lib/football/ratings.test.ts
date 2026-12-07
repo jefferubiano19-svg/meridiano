@@ -125,9 +125,11 @@ describe("ratings globales (Nivel B): ajuste", () => {
   });
 
   it("con nivel de país (ridgeGroup > 0) también ajusta la fuerza común de cada país", () => {
-    const params = { ...RATING_PARAMS, ridgeGroup: 15, sweeps: 400 };
-    const file = fitRatings(LEAGUE, NOW, params);
-    assertStationary(file, LEAGUE, params, true);
+    // El primer partido es entre países, y la penalización de país es chica (1).
+    const games = [game(2, "SPAIN|m|betis", "ITALY|m|inter", 1, 3), ...LEAGUE];
+    const params = { ...RATING_PARAMS, ridgeGroup: 1, sweeps: 400 };
+    const file = fitRatings(games, NOW, params);
+    assertStationary(file, games, params, true);
     assert.ok(file.groups && Math.abs(file.groups["ITALY|m"][0]) > 0.001);
   });
 
@@ -168,31 +170,45 @@ describe("ratings globales (Nivel B): ajuste", () => {
     assert.deepEqual(file.comps, { "ENGLAND: Premier League": 0 });
   });
 
-  it("una pasada es un paso de Newton por bloque desde la partida", () => {
-    // Un partido 2-1 con sede, hoy: λ = 1,3·e^0,2 y 1,3 en la partida.
-    const params = { ...RATING_PARAMS, sweeps: 1 };
-    const file = fitRatings([game(1 / DAY, "L|m|a", "L|m|b", 2, 1)], NOW, params);
-    const lh0 = 1.3 * Math.exp(0.2);
-    const la0 = 1.3;
-    const attA = -(lh0 - 2) / (lh0 + 10);
-    const attB = -(la0 - 1) / (la0 + 10);
+  /** Una pasada a mano para un solo partido: un paso de Newton por bloque desde la partida (μ = ln 1,3, localía 0,2). */
+  function oneSweep(hg: number, ag: number, venue: 0 | 1, days: number) {
+    const w = Math.exp((-Math.log(2) / 120) * days);
+    const vh = venue ? 1 : 0.5;
+    const va = venue ? 0 : 0.5;
+    const lh0 = Math.exp(Math.log(1.3) + 0.2 * vh);
+    const la0 = Math.exp(Math.log(1.3) + 0.2 * va);
+    const attA = -(w * (lh0 - hg)) / (w * lh0 + 10);
+    const attB = -(w * (la0 - ag)) / (w * la0 + 10);
     const lh1 = lh0 * Math.exp(attA);
     const la1 = la0 * Math.exp(attB);
-    const defB = (lh1 - 2) / (lh1 + 10);
-    const defA = (la1 - 1) / (la1 + 10);
-    near(file.teams["L|m|a"][0], attA, 1e-4);
-    near(file.teams["L|m|b"][0], attB, 1e-4);
-    near(file.teams["L|m|b"][1], defB, 1e-4);
-    near(file.teams["L|m|a"][1], defA, 1e-4);
+    const defB = (w * (lh1 - hg)) / (w * lh1 + 10);
+    const defA = (w * (la1 - ag)) / (w * la1 + 10);
     const lh2 = lh1 * Math.exp(-defB);
     const la2 = la1 * Math.exp(-defA);
-    const comp = -(lh2 - 2 + la2 - 1) / (lh2 + la2 + 20);
-    near(file.comps["ENGLAND: Premier League"], comp, 1e-4);
+    const comp = -(w * (lh2 - hg + la2 - ag)) / (w * (lh2 + la2) + 20);
     const lh3 = lh2 * Math.exp(comp);
     const la3 = la2 * Math.exp(comp);
-    near(file.mu, Math.log(1.3) - (lh3 - 2 + la3 - 1) / (lh3 + la3), 1e-4);
-    near(file.home, 0.2 - (lh3 - 2) / lh3, 1e-4);
-  });
+    const mu = Math.log(1.3) - (lh3 - hg + la3 - ag) / (lh3 + la3);
+    const home = 0.2 - ((lh3 - hg) * vh + (la3 - ag) * va) / (lh3 * vh * vh + la3 * va * va);
+    return { attA, attB, defA, defB, comp, mu, home };
+  }
+
+  for (const [venue, days, label] of [
+    [1, 1 / DAY, "con sede, de hoy"],
+    [0, 479, "sin sede, de hace 479 días (peso 1/16)"],
+  ] as const) {
+    it(`una pasada es un paso de Newton por bloque desde la partida (${label})`, () => {
+      const file = fitRatings([game(days, "L|m|a", "L|m|b", 2, 1, venue)], NOW, { ...RATING_PARAMS, sweeps: 1 });
+      const step = oneSweep(2, 1, venue, days);
+      near(file.teams["L|m|a"][0], step.attA, 1e-4);
+      near(file.teams["L|m|b"][0], step.attB, 1e-4);
+      near(file.teams["L|m|b"][1], step.defB, 1e-4);
+      near(file.teams["L|m|a"][1], step.defA, 1e-4);
+      near(file.comps["ENGLAND: Premier League"], step.comp, 1e-4);
+      near(file.mu, step.mu, 1e-4);
+      near(file.home, step.home, 1e-4);
+    });
+  }
 });
 
 describe("ratings globales (Nivel B): goles esperados de un partido", () => {

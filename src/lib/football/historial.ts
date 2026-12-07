@@ -373,7 +373,6 @@ function basisFor(base: RawSide | null, kickoffMs: number, competition: string, 
 function resultsBetween(results: [number, RawGame][], afterMs: number, kickoffMs: number): RawGame[] {
   return results
     .filter(([ms]) => ms > afterMs && ms < kickoffMs - HOUR_MS)
-    .sort((a, b) => b[0] - a[0])
     .map(([, game]) => game);
 }
 
