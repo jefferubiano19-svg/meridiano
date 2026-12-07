@@ -10,7 +10,8 @@
  * filas, pero eran las que más «ganaban» en el backtest.
  * ------------------------------------------------------------------------- */
 
-import { COLOMBIAN_HOUSE } from "./mercados";
+import { isColombian, shortHouse } from "./mercados";
+import { median } from "./numeros";
 
 export const K_ALPHA = 0.05;
 /** Una casa es incoherente si alguna probabilidad suya se aleja más de esto de la mediana de las demás. */
@@ -38,12 +39,6 @@ function implied(offer: Offer): number[] {
   const raw = offer.odds.map((price) => 1 / price);
   const sum = raw[0] + raw[1] + raw[2];
   return raw.map((value) => value / sum);
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = sorted.length >> 1;
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 /** Quita las casas cuyas probabilidades no cuadran con las demás. Con menos de 3 casas no puede comparar. */
@@ -107,8 +102,6 @@ export const K_LEAD_MS = 130 * 60 * 1000;
 
 export const kKey = (row: { matchId: string; outcomeIndex: number }) => `${row.matchId}|${row.outcomeIndex}`;
 
-const shortHouse = (house: string) => house.replace(/\.(co|latam|com)$/i, "");
-
 /** La lectura más reciente de cada partido. */
 function latestReads(reads: KRead[]): KRead[] {
   const byMatch = new Map<string, KRead>();
@@ -130,7 +123,7 @@ export function newKRows(reads: KRead[], agendaById: ReadonlyMap<string, KAgenda
   for (const read of latestReads(reads)) {
     const row = agendaById.get(read.matchId);
     if (!open(row, now)) continue;
-    const offers = read.books.filter((book) => COLOMBIAN_HOUSE.test(book.house.trim())).map((book) => ({ house: shortHouse(book.house), odds: book.odds }));
+    const offers = read.books.filter(isColombian).map((book) => ({ house: shortHouse(book.house), odds: book.odds }));
     for (const pick of kPicks(offers)) {
       const key = kKey({ matchId: read.matchId, outcomeIndex: pick.outcomeIndex });
       if (known.has(key)) continue;

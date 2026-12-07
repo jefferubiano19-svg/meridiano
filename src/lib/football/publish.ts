@@ -2,6 +2,7 @@ import oddsFile from "../../../data/combo-odds.json";
 import wplayFile from "../../../data/wplay-odds.json";
 import { cleanWplay, type WplayRow } from "./wplay-clean";
 import { shin } from "./engine";
+import { logit, median } from "./numeros";
 import { nationForMatch } from "./nations";
 import type { RecentAnalysis } from "./recent-math";
 import type { MatchAnalysis, ThreeWay } from "./types";
@@ -79,19 +80,8 @@ export function wplayFair(row: WplayRow | undefined): ThreeWay | null {
   return shin(row.odds[0], row.odds[1], row.odds[2]);
 }
 
-function logit(p: number): number {
-  const x = Math.min(0.99, Math.max(0.01, p));
-  return Math.log(x / (1 - x));
-}
-
 function expit(x: number): number {
   return 1 / (1 + Math.exp(-x));
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 function normalize(p: ThreeWay): ThreeWay {

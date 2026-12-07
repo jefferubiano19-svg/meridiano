@@ -7,6 +7,7 @@
  * ------------------------------------------------------------------------- */
 
 import { rivalScores, shin } from "./engine";
+import { logit } from "./numeros";
 import { COLOMBIAN_HOUSE, expectedValue, medianConsensus, settle, type Outcome, type Selection } from "./mercados";
 
 export type Light = "verde" | "amarillo" | "rojo" | "gris";
@@ -445,12 +446,6 @@ function outcomeRps(p: Way, actual: string): number {
   const c1 = p.home - home;
   const c2 = p.home + p.draw - home - draw;
   return (c1 * c1 + c2 * c2) / 2;
-}
-
-/** Log-odds con la probabilidad recortada a [0,01, 0,99]. */
-function logit(x: number): number {
-  const v = Math.min(0.99, Math.max(0.01, x));
-  return Math.log(v / (1 - v));
 }
 
 function logistic(x: number): number {

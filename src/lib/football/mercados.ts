@@ -9,6 +9,8 @@
  * Las probabilidades son las del consenso 1X2 [local, empate, visita].
  * ------------------------------------------------------------------------- */
 
+import { median } from "./numeros";
+
 /** Valor mínimo por apuesta para que una selección cuente: +3 %. */
 export const MIN_EV = 0.03;
 
@@ -108,12 +110,6 @@ export function settle(selection: Selection, odds: number, winner: Outcome): num
 export function normalize(values: readonly number[]): [number, number, number] {
   const sum = values[0] + values[1] + values[2];
   return [values[0] / sum, values[1] / sum, values[2] / sum];
-}
-
-function median(values: number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
 export interface FairThreeWay {
