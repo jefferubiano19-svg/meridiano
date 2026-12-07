@@ -1,8 +1,1 @@
-{
- "rule": "Selecciones de «Valor del día» (regla v2) que encontró la búsqueda de cada hora (cierre.yml) en partidos que empiezan entre 130 min y 6 h y que el corte no había registrado. Mismas reglas que valor-registro.json; source = hora. Una fila por partido, mercado y resultado; no se edita.",
- "picks": [],
- "stage": {
-  "since": "2026-12-07T12:00:00-05:00",
-  "archive": "data/archivo/etapa1/valor-hora.json"
- }
-}
+{"rule":"Selecciones de «Valor del día» (regla v2) que encontró la búsqueda de cada hora (cierre.yml) en partidos que empiezan entre 130 min y 6 h y que el corte no había registrado. Mismas reglas que valor-registro.json; source = hora. Una fila por partido, mercado y resultado; no se edita.","picks":[],"stage":{"since":"2026-12-07T12:00:00-05:00","archive":"data/archivo/etapa1/valor-hora.json"}}
