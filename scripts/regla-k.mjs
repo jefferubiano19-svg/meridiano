@@ -38,6 +38,8 @@ writeFileSync(
   new URL("valor-k.json", ROOT),
   JSON.stringify(
     {
+      // ...file conserva lo que el registro ya traía (por ejemplo stage, desde qué fecha mide la etapa 2).
+      ...file,
       rule:
         "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
       updatedAt: savedAt,
