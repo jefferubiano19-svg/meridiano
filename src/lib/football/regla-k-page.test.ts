@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { ruleKSummary, ruleKText } from "./regla-k-page";
+import { pinnacleText, ruleKSummary, ruleKText } from "./regla-k-page";
 
 const stat = (n: number, mean: number | null, low: number | null = null, high: number | null = null) => ({ n, mean, low, high });
 
@@ -35,5 +35,18 @@ describe("resumen de data/valor-k.json", () => {
     const file = { picks: [{}, {}], results: { roi: stat(1, 0.5), closed: 1, evClose: stat(1, 0.02) }, tally: { settled: 1, won: 1, expected: 0.4 } };
     assert.deepEqual(ruleKSummary(file), { picks: 2, tally: file.tally, roi: file.results.roi, closed: 1, evClose: file.results.evClose });
     assert.equal(ruleKSummary({ ...file, results: { roi: stat(0, null), evClose: stat(0, null) } })?.closed, 0);
+  });
+});
+
+describe("contra Pinnacle en la página Modelo", () => {
+  it("sin cierres de Pinnacle no se muestra", () => {
+    assert.equal(pinnacleText(null), null);
+    assert.equal(pinnacleText({ summary: { v2: stat(0, null), k: stat(0, null) } }), null);
+    assert.equal(pinnacleText({}), null);
+  });
+  it("con cierres da el valor de cada regla", () => {
+    const text = pinnacleText({ summary: { v2: stat(30, 0.02, -0.01, 0.05), k: stat(0, null) } })!;
+    assert.equal(text.v2, "«Valor del día»: +2,0 % (IC 95 % -1,0 % a 5,0 %) por apuesta, en 30 con cierre de Pinnacle.");
+    assert.equal(text.k, "Regla K: sin cierres de Pinnacle todavía.");
   });
 });

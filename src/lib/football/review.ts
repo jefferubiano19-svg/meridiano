@@ -165,7 +165,7 @@ export interface Review {
 
 const DAY = 24 * 3600 * 1000;
 
-function stat(values: number[]): Stat {
+export function stat(values: number[]): Stat {
   const n = values.length;
   if (n === 0) return { n, mean: null, low: null, high: null };
   const mean = values.reduce((sum, value) => sum + value, 0) / n;
@@ -198,7 +198,7 @@ function bogotaDay(ms: number): string {
 }
 
 /** Mercado y resultado de una fila del registro (sin mercado = 1X2). */
-function selectionOf(mark: { market?: string | null; outcomeIndex?: number }): Selection {
+export function selectionOf(mark: { market?: string | null; outcomeIndex?: number }): Selection {
   return { market: (mark.market ?? "1x2") as Selection["market"], outcomeIndex: mark.outcomeIndex as Outcome } as Selection;
 }
 

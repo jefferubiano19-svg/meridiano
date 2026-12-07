@@ -79,12 +79,18 @@ jobs:
       - if: steps.hay.outputs.n != '0'
         run: npm run regla-k
         continue-on-error: true
-      - name: Guardar cierres, vigentes, valor-hora, avisos y regla K
+      # Cierre de Pinnacle (scripts/pinnacle.mjs): solo con el secret ODDS_API_KEY. Si falla, el cierre se guarda igual.
+      - if: steps.hay.outputs.n != '0'
+        run: npm run pinnacle
+        continue-on-error: true
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+      - name: Guardar cierres, vigentes, valor-hora, avisos, regla K y Pinnacle
         if: steps.hay.outputs.n != '0'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json data/valor-k.json
+          git add data/cierres.json data/vigentes.json data/valor-hora.json data/avisos.json data/valor-k.json data/pinnacle.json
           git diff --cached --quiet && exit 0
           git commit -m "Cuotas de cierre, vigentes y búsqueda de valor"
           for intento in 1 2 3; do

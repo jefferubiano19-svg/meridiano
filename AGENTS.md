@@ -159,6 +159,15 @@ propio (10.717 partidos): +31,6 % en 66 antes del 15 nov y +27,3 % en 48 desde e
 esperadas; rangos con cero). Se mide aparte con `resultsOf` (sus partidos entran en los cierres); no manda correos, no
 toca «Valor del día» y no es para apostar hasta que su medición decida con la misma regla de 300/500.
 
+**Pinnacle** (7 dic 2026; `src/lib/football/pinnacle.ts`, `scripts/pinnacle.mjs` → `data/pinnacle.json`, paso de
+cierre.yml con `continue-on-error`): con el secret `ODDS_API_KEY` (The Odds API, lo crea el dueño; nunca va a archivos
+ni a la salida) lee el cierre 1X2 de Pinnacle (bookmaker `pinnacle`, una llamada por liga = 1 crédito) de los partidos
+con selección de «Valor del día» o regla K que empiezan en 10–130 min. Solo ligas de la tabla `SPORT_KEYS`
+(validada en cada corrida contra /v4/sports, que no gasta créditos); el partido se identifica por equipos (todas las
+palabras del nombre más corto en el otro) y hora (±20 min); si no coincide, no se guarda. Deja de leer con menos de 20
+créditos. `summary` = valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle; /modelo lo
+muestra solo cuando hay cierres. Sin la clave el paso no lee nada.
+
 **Mis apuestas** (página `/mis-apuestas`, 11 nov 2026): el usuario anota sus apuestas reales (fecha, partido, mercado,
 selección, casa, cuota, monto, resultado, combinada). Solo en el navegador (`src/lib/store/mis-apuestas.ts`,
 localStorage `meridiano-mis-apuestas`, con try/catch); nada va al repositorio. Separa «siguiendo las reglas» (sola, casa

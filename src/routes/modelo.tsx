@@ -144,6 +144,16 @@ function ModelPage() {
         <RuleKSection ruleK={bundle.ruleK} />
       </Section>
 
+      {bundle.pinnacle ? (
+        <Section title="Contra el cierre de Pinnacle">
+          <div className="space-y-2 text-sm leading-relaxed text-muted">
+            <p>Pinnacle es la casa de margen más bajo: su cierre es la mejor estimación del precio justo. Solo ligas grandes.</p>
+            <p>{bundle.pinnacle.v2}</p>
+            <p>{bundle.pinnacle.k}</p>
+          </div>
+        </Section>
+      ) : null}
+
       <HowSection />
 
       <details className="rounded-xl bg-surface p-5 shadow-[var(--shadow-border)]">

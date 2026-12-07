@@ -1,0 +1,18 @@
+{
+ "byMatch": {},
+ "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
+ "summary": {
+  "v2": {
+   "n": 0,
+   "mean": null,
+   "low": null,
+   "high": null
+  },
+  "k": {
+   "n": 0,
+   "mean": null,
+   "low": null,
+   "high": null
+  }
+ }
+}

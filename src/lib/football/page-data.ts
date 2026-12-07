@@ -26,8 +26,9 @@ import standingsAutoFile from "../../../data/standings-auto.json";
 import nationEloFile from "../../../data/nation-elo.json";
 import ratingsFile from "../../../data/ratings.json";
 import ruleKFile from "../../../data/valor-k.json";
+import pinnacleFile from "../../../data/pinnacle.json";
 import type { Review } from "./review";
-import { ruleKSummary } from "./regla-k-page";
+import { pinnacleText, ruleKSummary } from "./regla-k-page";
 
 const BY_ID = new Map<string, AgendaMatch>();
 const BY_FIXTURE = new Map<string, AgendaMatch>();
@@ -650,5 +651,6 @@ export function modeloBundle(): ModeloBundle {
       return { asOf: file.asOf ?? null, teams: Object.keys(file.teams ?? {}).length, games: file.games ?? 0 };
     })(),
     ruleK: ruleKSummary(ruleKFile),
+    pinnacle: pinnacleText(pinnacleFile),
   };
 }

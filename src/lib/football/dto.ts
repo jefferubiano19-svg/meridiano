@@ -170,4 +170,6 @@ export interface ModeloBundle {
   nationEloAt: string | null;
   /** Regla K EN PRUEBA (data/valor-k.json). Null si aún no hay. */
   ruleK: import("./regla-k-page").RuleKSummary | null;
+  /** Valor contra el cierre de Pinnacle (data/pinnacle.json). Null sin cierres. */
+  pinnacle: { v2: string; k: string } | null;
 }
