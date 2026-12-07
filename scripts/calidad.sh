@@ -18,6 +18,7 @@ CORE=(
   src/lib/football/regla-k.ts
   src/lib/football/regla-k-page.ts
   src/lib/football/pinnacle.ts
+  src/lib/football/etapas.ts
   src/lib/football/cierres.ts
   src/lib/store/mis-apuestas.ts
   src/lib/share.ts

@@ -159,6 +159,12 @@ propio (10.717 partidos): +31,6 % en 66 antes del 15 nov y +27,3 % en 48 desde e
 esperadas; rangos con cero). Se mide aparte con `resultsOf` (sus partidos entran en los cierres); no manda correos, no
 toca «Valor del día» y no es para apostar hasta que su medición decida con la misma regla de 300/500.
 
+**Etapa 2** (7 dic 2026, pedido de Jeffer: «quita todo y deja los nuevos partidos desde este momento»): las
+selecciones registradas antes de `ETAPA2_DESDE` (2026-12-07T12:00:00-05:00, `src/lib/football/etapas.ts`) se movieron
+sin cambios a `data/archivo/etapa1/` (valor-registro, valor-hora, valor-k) con su resumen final en `resumen.json`
+(`scripts/nueva-etapa.mjs`, una sola vez). Los registros activos y toda la medición (review.json, /valor, /modelo, la
+regla de 300/500) cuentan solo la etapa 2. /modelo muestra el resumen de la etapa 1 aparte. No se borró nada.
+
 **Pinnacle** (7 dic 2026; `src/lib/football/pinnacle.ts`, `scripts/pinnacle.mjs` → `data/pinnacle.json`, paso de
 cierre.yml con `continue-on-error`): con el secret `ODDS_API_KEY` (The Odds API, lo crea el dueño; nunca va a archivos
 ni a la salida) lee el cierre 1X2 de Pinnacle (bookmaker `pinnacle`, una llamada por liga = 1 crédito) de los partidos
