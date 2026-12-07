@@ -291,3 +291,11 @@ npm run calidad        # compuerta ub-mode del núcleo
 - No cambiar parámetros del motor sin backtest fuera de muestra y sin pasar la regla de 500.
 - No editar filas existentes de `data/predictions.json`.
 - Archivos de `data/` que escribe el corte no se suben a mano: se pisarían datos nuevos.
+- Antes de subir un cambio que toque `data/` o los jobs, revisar el sistema y no solo la pieza (7 dic 2026: tres
+  fallas de ese día salieron de revisar solo la pieza):
+  1. Quién escribe cada archivo tocado: `grep -rn "<archivo>" scripts src .github`. Si lo escribe más de un job
+     (corte, cierre, diag), decir cómo se resuelve el choque al guardar (`scripts/guardar-datos.sh`).
+  2. Si se agrega un campo a un archivo de `data/`, comprobar que todos sus escritores lo conservan.
+  3. Antes de lanzar un workflow a mano, leer sus `inputs` y pasarlos explícitos.
+  4. No subir ramas que no compilan (Vercel construye cada rama y avisa por correo).
+  5. Después de la primera corrida real, leer el log del paso de guardar, no solo el color del run.
