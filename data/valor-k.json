@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-07T19:06:14-05:00",
+ "updatedAt": "2026-12-08T01:40:25-05:00",
  "results": {
   "settled": 0,
   "roi": {
@@ -29,7 +29,44 @@
   "won": 0,
   "expected": 0
  },
- "picks": [],
+ "picks": [
+  {
+   "matchId": "f3UMmZHE",
+   "home": "Viking",
+   "away": "Feyenoord",
+   "competition": "EUROPE: Champions League - Fase de liga",
+   "kickoff": "2026-12-08T12:45:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 2.7,
+   "prob": 0.4397537379067722,
+   "minOdds": 2.5657226672684192,
+   "ev": 0.18733509234828505,
+   "readAt": "2026-12-08T01:10:40-05:00",
+   "savedAt": "2026-12-08T01:40:23-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "vLqF5Ajm",
+   "home": "Almería B",
+   "away": "Torredonjimeno",
+   "competition": "SPAIN: Tercera Federación - Grupo 9",
+   "kickoff": "2026-12-08T06:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Betplay",
+   "odds": 4,
+   "prob": 0.3065134099616858,
+   "minOdds": 3.898431665421957,
+   "ev": 0.2260536398467432,
+   "readAt": "2026-12-08T00:57:29-05:00",
+   "savedAt": "2026-12-08T01:40:23-05:00",
+   "source": "corte",
+   "rule": "k"
+  }
+ ],
  "stage": {
   "since": "2026-12-07T12:00:00-05:00",
   "archive": "data/archivo/etapa1/valor-k.json"
