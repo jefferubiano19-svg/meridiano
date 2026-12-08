@@ -11,12 +11,8 @@ on:
       - "scripts/**"
       - ".github/workflows/**"
       - "package.json"
+  # En propuestas (pull requests) corre siempre: es la prueba obligatoria para entrar a main (regla «main protegida»).
   pull_request:
-    paths:
-      - "src/lib/football/**"
-      - "src/lib/store/**"
-      - "scripts/**"
-      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
