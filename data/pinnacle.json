@@ -34,9 +34,9 @@
   "active": 70
  },
  "last": {
-  "at": "2026-12-08T17:29:00.686Z",
-  "targets": 1,
-  "found": 1,
+  "at": "2026-12-08T18:25:43.294Z",
+  "targets": 0,
+  "found": 0,
   "notFound": [],
   "inactive": [],
   "errors": []
