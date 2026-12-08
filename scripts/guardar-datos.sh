@@ -15,6 +15,7 @@ set -u
 msg=$1
 shift
 rama=${GITHUB_REF_NAME:-main}
+espera=${GUARDAR_ESPERA:-15} # segundos entre intentos (las pruebas usan 0)
 
 git config user.name "github-actions[bot]"
 git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -49,12 +50,12 @@ recalcular_regla_k() {
 
 for intento in 1 2 3; do
   if ! git pull -q --rebase origin "$rama"; then
-    resolver_choques || { git rebase --abort; echo "intento $intento: rebase sin resolver"; sleep 15; continue; }
+    resolver_choques || { git rebase --abort; echo "intento $intento: rebase sin resolver"; sleep "$espera"; continue; }
   fi
   recalcular_regla_k
   git push -q origin "HEAD:$rama" && { echo "Datos guardados."; exit 0; }
-  echo "push falló (intento $intento); se reintenta en 15 s"
-  sleep 15
+  echo "push falló (intento $intento); se reintenta en ${espera} s"
+  sleep "$espera"
 done
 echo "::error::No se pudieron guardar los datos tras 3 intentos."
 exit 1

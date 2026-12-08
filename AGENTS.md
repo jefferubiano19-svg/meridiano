@@ -292,10 +292,14 @@ npm run calidad        # compuerta ub-mode del núcleo
 - No editar filas existentes de `data/predictions.json`.
 - Archivos de `data/` que escribe el corte no se suben a mano: se pisarían datos nuevos.
 - Antes de subir un cambio que toque `data/` o los jobs, revisar el sistema y no solo la pieza (7 dic 2026: tres
-  fallas de ese día salieron de revisar solo la pieza):
-  1. Quién escribe cada archivo tocado: `grep -rn "<archivo>" scripts src .github`. Si lo escribe más de un job
-     (corte, cierre, diag), decir cómo se resuelve el choque al guardar (`scripts/guardar-datos.sh`).
-  2. Si se agrega un campo a un archivo de `data/`, comprobar que todos sus escritores lo conservan.
-  3. Antes de lanzar un workflow a mano, leer sus `inputs` y pasarlos explícitos.
-  4. No subir ramas que no compilan (Vercel construye cada rama y avisa por correo).
-  5. Después de la primera corrida real, leer el log del paso de guardar, no solo el color del run.
+  fallas de ese día salieron de revisar solo la pieza). Dos comprobaciones son automáticas en
+  `scripts/datos.test.mjs` (corren en `npm test`, en calidad.yml y en el pre-push local; activar una vez por copia
+  con `git config core.hooksPath .githooks`):
+  1. Ningún workflow hace `git commit`/`git push` por su cuenta: todos guardan con `scripts/guardar-datos.sh`, que
+     no pierde datos cuando dos jobs escriben el mismo archivo y falla en rojo si no puede subir.
+  2. Un script que lee un archivo de `data/` y lo reescribe parte de lo que leyó (no borra campos como `stage`),
+     salvo los archivos de la lista `ENTEROS` de la prueba, que se rehacen enteros a propósito.
+  Las demás son a mano: buscar quién escribe cada archivo tocado (`grep -rn "<archivo>" scripts src .github`);
+  antes de lanzar un workflow a mano, leer sus `inputs` y pasarlos explícitos; no subir ramas que no compilan
+  (Vercel construye cada rama y avisa por correo); después de la primera corrida real, leer el log del paso de
+  guardar, no solo el color del run.

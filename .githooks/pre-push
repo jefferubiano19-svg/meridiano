@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Antes de subir: pruebas de cómo se guardan los datos y del vigía (scripts/datos.test.mjs nació del 7 dic 2026).
+# Se activa una vez por copia con: git config core.hooksPath .githooks
+cd "$(git rev-parse --show-toplevel)" || exit 1
+node --test 'scripts/**/*.test.mjs' >/tmp/pre-push-pruebas.log 2>&1 || {
+  grep -E "^not ok|error" /tmp/pre-push-pruebas.log | head -20
+  echo "pre-push: fallan las pruebas de scripts/; no se sube. Detalle en /tmp/pre-push-pruebas.log"
+  exit 1
+}

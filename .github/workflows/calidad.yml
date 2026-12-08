@@ -8,16 +8,15 @@ on:
     paths:
       - "src/lib/football/**"
       - "src/lib/store/**"
-      - "scripts/corte.mjs"
-      - "scripts/calidad.sh"
+      - "scripts/**"
+      - ".github/workflows/**"
       - "package.json"
-      - ".github/workflows/calidad.yml"
   pull_request:
     paths:
       - "src/lib/football/**"
       - "src/lib/store/**"
-      - "scripts/corte.mjs"
-      - "scripts/calidad.sh"
+      - "scripts/**"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
@@ -38,4 +37,6 @@ jobs:
           python-version: "3.13"
       - run: npm ci
       - run: node --check scripts/corte.mjs
+      # Cómo se guardan los datos y el vigía (scripts/datos.test.mjs, scripts/vigia.test.mjs).
+      - run: node --test 'scripts/**/*.test.mjs'
       - run: npm run calidad
