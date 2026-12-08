@@ -1,16 +1,29 @@
 {
- "byMatch": {},
+ "byMatch": {
+  "f3UMmZHE": {
+   "kickoff": "2026-12-08T12:45:00-05:00",
+   "readAt": "2026-12-08T16:37:05Z",
+   "odds": [
+    2.18,
+    4.08,
+    3.11
+   ],
+   "lastUpdate": "2026-12-08T16:37:00Z",
+   "event": "85c1782488b30523109ebc391efbd6b0",
+   "sportKey": "soccer_uefa_champs_league"
+  }
+ },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 0,
-   "mean": null,
+   "n": 1,
+   "mean": 0.13631397562022496,
    "low": null,
    "high": null
   },
   "k": {
-   "n": 0,
-   "mean": null,
+   "n": 1,
+   "mean": 0.21372709578137972,
    "low": null,
    "high": null
   }
@@ -21,11 +34,15 @@
   "active": 70
  },
  "last": {
-  "at": "2026-12-08T14:34:36.044Z",
-  "targets": 0,
-  "found": 0,
+  "at": "2026-12-08T16:37:05.134Z",
+  "targets": 1,
+  "found": 1,
   "notFound": [],
   "inactive": [],
   "errors": []
+ },
+ "usage": {
+  "remaining": 499,
+  "at": "2026-12-08T16:37:05.134Z"
  }
 }
