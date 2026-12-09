@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-09T15:26:13-05:00",
+ "updatedAt": "2026-12-09T16:25:40-05:00",
  "results": {
   "settled": 2,
   "roi": {
@@ -99,6 +99,24 @@
    "ev": 0.2142857142857142,
    "readAt": "2026-12-09T09:24:33-05:00",
    "savedAt": "2026-12-09T09:29:36-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "YsmUyBn1",
+   "home": "Guadalajara F",
+   "away": "Monterrey F",
+   "competition": "MEXICO: Liga MX Femenil - Apertura - Playoffs",
+   "kickoff": "2026-12-09T21:07:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 3.7,
+   "prob": 0.32679738562091504,
+   "minOdds": 3.612750885478158,
+   "ev": 0.20915032679738577,
+   "readAt": "2026-12-09T16:24:42-05:00",
+   "savedAt": "2026-12-09T16:25:38-05:00",
    "source": "hora",
    "rule": "k"
   }
