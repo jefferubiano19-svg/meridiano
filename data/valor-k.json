@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-09T08:29:35-05:00",
+ "updatedAt": "2026-12-09T09:29:38-05:00",
  "results": {
   "settled": 2,
   "roi": {
@@ -81,6 +81,24 @@
    "ev": 0.18032786885245922,
    "readAt": "2026-12-08T16:24:38-05:00",
    "savedAt": "2026-12-08T16:25:28-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "GIbYfjPs",
+   "home": "Stuttgart",
+   "away": "Lille",
+   "competition": "EUROPE: Champions League - Fase de liga",
+   "kickoff": "2026-12-09T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 4.25,
+   "prob": 0.2857142857142857,
+   "minOdds": 4.242424242424242,
+   "ev": 0.2142857142857142,
+   "readAt": "2026-12-09T09:24:33-05:00",
+   "savedAt": "2026-12-09T09:29:36-05:00",
    "source": "hora",
    "rule": "k"
   }
