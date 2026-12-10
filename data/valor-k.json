@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-09T20:24:48-05:00",
+ "updatedAt": "2026-12-10T01:45:13-05:00",
  "results": {
-  "settled": 3,
+  "settled": 4,
   "roi": {
-   "n": 3,
-   "mean": 1.3166666666666667,
-   "low": -1.1171644239757754,
-   "high": 3.750497757309109
+   "n": 4,
+   "mean": 0.7375,
+   "low": -1.3241426096683198,
+   "high": 2.79914260966832
   },
   "closed": 5,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 5 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 3,
+  "settled": 4,
   "won": 2,
-  "expected": 1.0319814335827435
+  "expected": 1.3587788192036585
  },
  "picks": [
   {
@@ -118,6 +118,96 @@
    "readAt": "2026-12-09T16:24:42-05:00",
    "savedAt": "2026-12-09T16:25:38-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "WpLkpzeA",
+   "home": "KuPS",
+   "away": "CSKA Sofia",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-10T12:45:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 2.15,
+   "prob": 0.5291005291005292,
+   "minOdds": 2.0872446162341243,
+   "ev": 0.13756613756613767,
+   "readAt": "2026-12-10T01:01:37-05:00",
+   "savedAt": "2026-12-10T01:45:11-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "hvYh2TXh",
+   "home": "Trabzonspor",
+   "away": "Jablonec",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-10T12:45:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 1.55,
+   "prob": 0.6963788300835656,
+   "minOdds": 1.5470803706097822,
+   "ev": 0.07938718662952682,
+   "readAt": "2026-12-10T01:02:26-05:00",
+   "savedAt": "2026-12-10T01:45:11-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "xUnLrry3",
+   "home": "Aarhus",
+   "away": "Twente",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 4.4,
+   "prob": 0.2865329512893983,
+   "minOdds": 4.227740763173833,
+   "ev": 0.2607449856733528,
+   "readAt": "2026-12-10T01:06:11-05:00",
+   "savedAt": "2026-12-10T01:45:11-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "z7wFXHS1",
+   "home": "Hearts",
+   "away": "Borac Banja Luka",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 1.78,
+   "prob": 0.6640106241699868,
+   "minOdds": 1.628636314480372,
+   "ev": 0.18193891102257642,
+   "readAt": "2026-12-10T01:07:14-05:00",
+   "savedAt": "2026-12-10T01:45:11-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "WUxH7g8m",
+   "home": "Johor DT",
+   "away": "Shan Utd",
+   "competition": "ASIA: ASEAN Club Championship",
+   "kickoff": "2026-12-10T07:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Wplay",
+   "odds": 1.35,
+   "prob": 0.8113590263691685,
+   "minOdds": 1.3134407885973092,
+   "ev": 0.09533468559837743,
+   "readAt": "2026-12-10T00:47:36-05:00",
+   "savedAt": "2026-12-10T01:45:11-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
