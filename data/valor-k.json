@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-10T04:30:45-05:00",
+ "updatedAt": "2026-12-10T05:30:01-05:00",
  "results": {
   "settled": 4,
   "roi": {
@@ -9,20 +9,20 @@
    "low": -1.3241426096683198,
    "high": 2.79914260966832
   },
-  "closed": 5,
+  "closed": 6,
   "clvHouse": {
-   "n": 3,
-   "mean": 0,
-   "low": 0,
-   "high": 0
+   "n": 4,
+   "mean": 0.03601694915254239,
+   "low": -0.03457627118644069,
+   "high": 0.10661016949152546
   },
   "evClose": {
-   "n": 5,
-   "mean": 0.17526641043748029,
-   "low": 0.1366659270372945,
-   "high": 0.21386689383766608
+   "n": 6,
+   "mean": 0.1555325411924959,
+   "low": 0.10563916575022557,
+   "high": 0.20542591663476623
   },
-  "verdict": "sin conclusión: 5 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
+  "verdict": "sin conclusión: 6 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
   "settled": 4,
@@ -208,6 +208,24 @@
    "readAt": "2026-12-10T00:47:36-05:00",
    "savedAt": "2026-12-10T01:45:11-05:00",
    "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "Q1N8QgNt",
+   "home": "Kairat Almaty",
+   "away": "Univ. Craiova",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-10T10:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 2.6,
+   "prob": 0.4413062665489851,
+   "minOdds": 2.555543024698319,
+   "ev": 0.14739629302736135,
+   "readAt": "2026-12-10T05:24:04-05:00",
+   "savedAt": "2026-12-10T05:30:00-05:00",
+   "source": "hora",
    "rule": "k"
   }
  ],
