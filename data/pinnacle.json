@@ -59,21 +59,93 @@
    "lastUpdate": "2026-12-10T17:28:54Z",
    "event": "161d35ff6d6df7a6b38137769b10291a",
    "sportKey": "soccer_uefa_europa_conference_league"
+  },
+  "jJeM4Z6c": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    2.01,
+    3.44,
+    4.11
+   ],
+   "lastUpdate": "2026-12-10T18:26:39Z",
+   "event": "53e8fe5cddc0274fa5b093aa1c31b239",
+   "sportKey": "soccer_uefa_europa_league"
+  },
+  "fJGALOnD": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    1.41,
+    5.44,
+    6.9
+   ],
+   "lastUpdate": "2026-12-10T18:26:39Z",
+   "event": "125a811d4892638eccd0ef01051664c9",
+   "sportKey": "soccer_uefa_europa_league"
+  },
+  "z7wFXHS1": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    1.58,
+    4.39,
+    5.59
+   ],
+   "lastUpdate": "2026-12-10T18:26:42Z",
+   "event": "01a9f8664d7b121d0754ff42b160d224",
+   "sportKey": "soccer_uefa_europa_conference_league"
+  },
+  "KCIeEK8c": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    3.12,
+    3.92,
+    2.17
+   ],
+   "lastUpdate": "2026-12-10T18:26:42Z",
+   "event": "e0d66b08ece6e41c8f1ee2690db3947f",
+   "sportKey": "soccer_uefa_europa_conference_league"
+  },
+  "xGDoSRFr": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    1.66,
+    4.02,
+    5.28
+   ],
+   "lastUpdate": "2026-12-10T18:26:42Z",
+   "event": "c636bad74fdae8e9249d04dff17986f7",
+   "sportKey": "soccer_uefa_europa_conference_league"
+  },
+  "xUnLrry3": {
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "readAt": "2026-12-10T18:26:45Z",
+   "odds": [
+    3.17,
+    3.43,
+    2.33
+   ],
+   "lastUpdate": "2026-12-10T18:26:42Z",
+   "event": "53c0f3973337086defe6726f48f1cd98",
+   "sportKey": "soccer_uefa_europa_conference_league"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 7,
-   "mean": 0.08526541465781105,
-   "low": 0.0020667913896186413,
-   "high": 0.16846403792600345
+   "n": 14,
+   "mean": 0.06484771850165369,
+   "low": 0.018590245228778203,
+   "high": 0.11110519177452918
   },
   "k": {
-   "n": 4,
-   "mean": 0.17403850837785217,
-   "low": 0.09133118882779388,
-   "high": 0.25674582792791045
+   "n": 7,
+   "mean": 0.17509008619448396,
+   "low": 0.10125771681946132,
+   "high": 0.2489224555695066
   }
  },
  "check": {
@@ -82,17 +154,17 @@
   "active": 73
  },
  "last": {
-  "at": "2026-12-10T17:29:08.664Z",
-  "targets": 3,
-  "found": 2,
+  "at": "2026-12-10T18:26:45.221Z",
+  "targets": 7,
+  "found": 6,
   "notFound": [
-   "IPwOaLg4"
+   "2cXhKXIc"
   ],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 492,
-  "at": "2026-12-10T17:29:08.664Z"
+  "remaining": 490,
+  "at": "2026-12-10T18:26:45.221Z"
  }
 }
