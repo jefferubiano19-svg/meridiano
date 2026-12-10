@@ -58,15 +58,17 @@
   "active": 72
  },
  "last": {
-  "at": "2026-12-10T12:30:40.661Z",
-  "targets": 0,
+  "at": "2026-12-10T13:30:06.582Z",
+  "targets": 1,
   "found": 0,
-  "notFound": [],
+  "notFound": [
+   "Q1N8QgNt"
+  ],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 496,
-  "at": "2026-12-09T19:26:43.521Z"
+  "remaining": 495,
+  "at": "2026-12-10T13:30:06.582Z"
  }
 }
