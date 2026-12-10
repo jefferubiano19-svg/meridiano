@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-10T06:28:07-05:00",
+ "updatedAt": "2026-12-10T07:30:41-05:00",
  "results": {
   "settled": 4,
   "roi": {
@@ -225,6 +225,24 @@
    "ev": 0.14739629302736135,
    "readAt": "2026-12-10T05:24:04-05:00",
    "savedAt": "2026-12-10T05:30:00-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "fJGALOnD",
+   "home": "Bayer Leverkusen",
+   "away": "Beşiktaş",
+   "competition": "EUROPE: Europa League - Fase de liga",
+   "kickoff": "2026-12-10T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 1.58,
+   "prob": 0.6830601092896175,
+   "minOdds": 1.5796288303841175,
+   "ev": 0.0792349726775956,
+   "readAt": "2026-12-10T07:24:48-05:00",
+   "savedAt": "2026-12-10T07:30:40-05:00",
    "source": "hora",
    "rule": "k"
   }
