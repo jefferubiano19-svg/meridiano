@@ -154,17 +154,18 @@
   "active": 73
  },
  "last": {
-  "at": "2026-12-11T16:29:48.930Z",
-  "targets": 1,
+  "at": "2026-12-11T17:28:16.385Z",
+  "targets": 2,
   "found": 0,
   "notFound": [
+   "4EZZcrj5",
    "KEk5mTDE"
   ],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 487,
-  "at": "2026-12-11T16:29:48.930Z"
+  "remaining": 485,
+  "at": "2026-12-11T17:28:16.385Z"
  }
 }
