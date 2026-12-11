@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-10T18:24:59-05:00",
+ "updatedAt": "2026-12-11T02:03:27-05:00",
  "results": {
-  "settled": 10,
+  "settled": 11,
   "roi": {
-   "n": 10,
-   "mean": 1.0779999999999998,
-   "low": 0.14696997007495938,
-   "high": 2.0090300299250403
+   "n": 11,
+   "mean": 1.0327272727272727,
+   "low": 0.18591698675422652,
+   "high": 1.879537558700319
   },
   "closed": 12,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 12 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 10,
-  "won": 8,
-  "expected": 4.787467046765292
+  "settled": 11,
+  "won": 9,
+  "expected": 5.470527156054909
  },
  "picks": [
   {
@@ -244,6 +244,78 @@
    "readAt": "2026-12-10T07:24:48-05:00",
    "savedAt": "2026-12-10T07:30:40-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "lzFyh1BD",
+   "home": "Rayo Majadahonda",
+   "away": "Huesca",
+   "competition": "SPAIN: Primera Federación - Grupo 2",
+   "kickoff": "2026-12-11T13:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 2.45,
+   "prob": 0.4956629491945477,
+   "minOdds": 2.2438481857361325,
+   "ev": 0.21437422552664187,
+   "readAt": "2026-12-11T00:56:36-05:00",
+   "savedAt": "2026-12-11T02:03:26-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "db53RZE8",
+   "home": "Elche",
+   "away": "Sevilla",
+   "competition": "SPAIN: LaLiga EA Sports",
+   "kickoff": "2026-12-11T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 2.2,
+   "prob": 0.5055611729019212,
+   "minOdds": 2.1950948840306292,
+   "ev": 0.11223458038422662,
+   "readAt": "2026-12-11T01:09:35-05:00",
+   "savedAt": "2026-12-11T02:03:26-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "df7eMtfL",
+   "home": "Mushuc Runa",
+   "away": "Dep. Cuenca",
+   "competition": "ECUADOR: Liga Pro - Grupo Descenso",
+   "kickoff": "2026-12-11T15:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Betano",
+   "odds": 4.5,
+   "prob": 0.27397260273972607,
+   "minOdds": 4.464831804281345,
+   "ev": 0.2328767123287674,
+   "readAt": "2026-12-11T01:10:34-05:00",
+   "savedAt": "2026-12-11T02:03:26-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "df7eMtfL",
+   "home": "Mushuc Runa",
+   "away": "Dep. Cuenca",
+   "competition": "ECUADOR: Liga Pro - Grupo Descenso",
+   "kickoff": "2026-12-11T15:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 2.2,
+   "prob": 0.5095541401273885,
+   "minOdds": 2.176022176022176,
+   "ev": 0.12101910828025497,
+   "readAt": "2026-12-11T01:10:34-05:00",
+   "savedAt": "2026-12-11T02:03:26-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
