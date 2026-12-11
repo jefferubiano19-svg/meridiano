@@ -131,21 +131,45 @@
    "lastUpdate": "2026-12-10T19:26:07Z",
    "event": "53c0f3973337086defe6726f48f1cd98",
    "sportKey": "soccer_uefa_europa_conference_league"
+  },
+  "Uk44Jhpn": {
+   "kickoff": "2026-12-11T14:45:00-05:00",
+   "readAt": "2026-12-11T18:26:32Z",
+   "odds": [
+    4.39,
+    3.87,
+    1.85
+   ],
+   "lastUpdate": "2026-12-11T18:26:31Z",
+   "event": "04006bf5491b1c28063fcc8f2dfeda90",
+   "sportKey": "soccer_france_ligue_one"
+  },
+  "db53RZE8": {
+   "kickoff": "2026-12-11T15:00:00-05:00",
+   "readAt": "2026-12-11T18:26:32Z",
+   "odds": [
+    4.23,
+    3.62,
+    1.94
+   ],
+   "lastUpdate": "2026-12-11T18:26:31Z",
+   "event": "47bfe91f9fbf172b58a05ba2416f2f32",
+   "sportKey": "soccer_spain_la_liga"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 14,
-   "mean": 0.06356857239079262,
-   "low": 0.01691643469070176,
-   "high": 0.1102207100908835
+   "n": 18,
+   "mean": 0.06888187008820931,
+   "low": 0.03231222316106063,
+   "high": 0.10545151701535799
   },
   "k": {
-   "n": 7,
-   "mean": 0.16016102031036902,
-   "low": 0.09732810932605113,
-   "high": 0.22299393129468692
+   "n": 8,
+   "mean": 0.15398644968202857,
+   "low": 0.09824200362885943,
+   "high": 0.2097308957351977
   }
  },
  "check": {
@@ -154,18 +178,17 @@
   "active": 73
  },
  "last": {
-  "at": "2026-12-11T17:28:16.385Z",
-  "targets": 2,
-  "found": 0,
+  "at": "2026-12-11T18:26:32.056Z",
+  "targets": 3,
+  "found": 2,
   "notFound": [
-   "4EZZcrj5",
-   "KEk5mTDE"
+   "4EZZcrj5"
   ],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 485,
-  "at": "2026-12-11T17:28:16.385Z"
+  "remaining": 482,
+  "at": "2026-12-11T18:26:32.056Z"
  }
 }
