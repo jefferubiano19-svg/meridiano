@@ -221,14 +221,14 @@
   }
  },
  "check": {
-  "at": "2026-12-12T15:26:42.821Z",
+  "at": "2026-12-12T22:27:34.033Z",
   "ok": true,
-  "active": 74
+  "active": 72
  },
  "last": {
-  "at": "2026-12-12T21:26:37.829Z",
-  "targets": 1,
-  "found": 1,
+  "at": "2026-12-12T22:27:34.033Z",
+  "targets": 0,
+  "found": 0,
   "notFound": [],
   "inactive": [],
   "errors": []
