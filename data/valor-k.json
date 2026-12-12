@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-12T12:26:17-05:00",
+ "updatedAt": "2026-12-12T13:25:07-05:00",
  "results": {
   "settled": 15,
   "roi": {
@@ -369,6 +369,24 @@
    "ev": 0.11731843575418988,
    "readAt": "2026-12-12T02:24:26-05:00",
    "savedAt": "2026-12-12T02:29:26-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "zwUtdXmo",
+   "home": "Rosario Central",
+   "away": "River Plate",
+   "competition": "ARGENTINA: Liga Profesional - Clausura - Playoffs",
+   "kickoff": "2026-12-12T17:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 2.7,
+   "prob": 0.42372881355932207,
+   "minOdds": 2.6757369614512467,
+   "ev": 0.14406779661016977,
+   "readAt": "2026-12-12T13:24:28-05:00",
+   "savedAt": "2026-12-12T13:25:05-05:00",
    "source": "hora",
    "rule": "k"
   }
