@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-11T21:24:39-05:00",
+ "updatedAt": "2026-12-12T02:16:57-05:00",
  "results": {
-  "settled": 13,
+  "settled": 15,
   "roi": {
-   "n": 13,
-   "mean": 0.9084615384615383,
-   "low": 0.1295291690390562,
-   "high": 1.6873939078840205
+   "n": 15,
+   "mean": 0.6539999999999999,
+   "low": -0.0984674107671819,
+   "high": 1.4064674107671817
   },
   "closed": 16,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 16 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 13,
+  "settled": 15,
   "won": 10,
-  "expected": 6.471751278151378
+  "expected": 7.255278021018492
  },
  "picks": [
   {
@@ -315,6 +315,42 @@
    "ev": 0.12101910828025497,
    "readAt": "2026-12-11T01:10:34-05:00",
    "savedAt": "2026-12-11T02:03:26-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "zwUtdXmo",
+   "home": "Rosario Central",
+   "away": "River Plate",
+   "competition": "ARGENTINA: Liga Profesional - Clausura - Playoffs",
+   "kickoff": "2026-12-12T17:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 4,
+   "prob": 0.3179650238473768,
+   "minOdds": 3.7318303174132303,
+   "ev": 0.2718600953895072,
+   "readAt": "2026-12-12T00:27:33-05:00",
+   "savedAt": "2026-12-12T02:16:55-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "0OmzfTgC",
+   "home": "Chelsea F",
+   "away": "London City Lionesses F",
+   "competition": "ENGLAND: WSL",
+   "kickoff": "2026-12-12T07:45:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 1.7,
+   "prob": 0.639386189258312,
+   "minOdds": 1.6966804078975917,
+   "ev": 0.08695652173913038,
+   "readAt": "2026-12-12T02:10:33-05:00",
+   "savedAt": "2026-12-12T02:16:55-05:00",
    "source": "corte",
    "rule": "k"
   }
