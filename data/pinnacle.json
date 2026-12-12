@@ -158,24 +158,36 @@
   },
   "OWZiOMkd": {
    "kickoff": "2026-12-12T09:00:00-05:00",
-   "readAt": "2026-12-12T12:29:25Z",
+   "readAt": "2026-12-12T13:26:40Z",
    "odds": [
-    1.83,
-    3.7,
-    4.61
+    1.82,
+    3.71,
+    4.68
    ],
-   "lastUpdate": "2026-12-12T12:29:20Z",
+   "lastUpdate": "2026-12-12T13:26:27Z",
    "event": "819adcdde5c66327b76b40e85548e737",
    "sportKey": "soccer_italy_serie_b"
+  },
+  "r1h4ppek": {
+   "kickoff": "2026-12-12T10:30:00-05:00",
+   "readAt": "2026-12-12T13:26:40Z",
+   "odds": [
+    1.72,
+    4.13,
+    4.72
+   ],
+   "lastUpdate": "2026-12-12T13:26:34Z",
+   "event": "934a2ba8a412b331d1802edeeda65293",
+   "sportKey": "soccer_netherlands_eredivisie"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 19,
-   "mean": 0.06255861326409794,
-   "low": 0.028319396294971252,
-   "high": 0.09679783023322462
+   "n": 20,
+   "mean": 0.06282724152074795,
+   "low": 0.030350806713952044,
+   "high": 0.09530367632754386
   },
   "k": {
    "n": 8,
@@ -190,15 +202,15 @@
   "active": 75
  },
  "last": {
-  "at": "2026-12-12T12:29:25.158Z",
-  "targets": 1,
-  "found": 1,
+  "at": "2026-12-12T13:26:40.094Z",
+  "targets": 2,
+  "found": 2,
   "notFound": [],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 479,
-  "at": "2026-12-12T12:29:25.158Z"
+  "remaining": 477,
+  "at": "2026-12-12T13:26:40.094Z"
  }
 }
