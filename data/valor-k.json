@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-12T17:58:36-05:00",
+ "updatedAt": "2026-12-12T18:26:20-05:00",
  "results": {
   "settled": 17,
   "roi": {
@@ -11,16 +11,16 @@
   },
   "closed": 21,
   "clvHouse": {
-   "n": 17,
-   "mean": 0.05864680023646344,
-   "low": -0.004085884671447208,
-   "high": 0.12137948514437408
+   "n": 18,
+   "mean": 0.05538864466777102,
+   "low": -0.00410005199527521,
+   "high": 0.11487734133081726
   },
   "evClose": {
    "n": 21,
-   "mean": 0.12386991335838757,
-   "low": 0.08450046509857898,
-   "high": 0.16323936161819616
+   "mean": 0.1237605178179045,
+   "low": 0.0843948517366992,
+   "high": 0.1631261838991098
   },
   "verdict": "sin conclusión: 21 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
@@ -406,6 +406,42 @@
    "readAt": "2026-12-12T12:37:31-05:00",
    "savedAt": "2026-12-12T13:30:59-05:00",
    "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "UT0JAZUs",
+   "home": "Nojima Stella F",
+   "away": "NGU Nagoya F",
+   "competition": "JAPAN: Empress's Cup Women",
+   "kickoff": "2026-12-12T21:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Betano",
+   "odds": 1.95,
+   "prob": 0.5681818181818182,
+   "minOdds": 1.9298245614035088,
+   "ev": 0.10795454545454564,
+   "readAt": "2026-12-12T18:24:37-05:00",
+   "savedAt": "2026-12-12T18:26:20-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "UT0JAZUs",
+   "home": "Nojima Stella F",
+   "away": "NGU Nagoya F",
+   "competition": "JAPAN: Empress's Cup Women",
+   "kickoff": "2026-12-12T21:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 5,
+   "prob": 0.25477707006369427,
+   "minOdds": 4.883359253499222,
+   "ev": 0.2738853503184713,
+   "readAt": "2026-12-12T18:24:37-05:00",
+   "savedAt": "2026-12-12T18:26:20-05:00",
+   "source": "hora",
    "rule": "k"
   }
  ],
