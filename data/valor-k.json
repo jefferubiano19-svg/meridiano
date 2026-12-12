@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-12T13:25:07-05:00",
+ "updatedAt": "2026-12-12T13:30:59-05:00",
  "results": {
-  "settled": 15,
+  "settled": 17,
   "roi": {
-   "n": 15,
-   "mean": 0.6539999999999999,
-   "low": -0.0984674107671819,
-   "high": 1.4064674107671817
+   "n": 17,
+   "mean": 0.6770588235294116,
+   "low": 0.014685588546184514,
+   "high": 1.3394320585126387
   },
   "closed": 18,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 18 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 15,
-  "won": 10,
-  "expected": 7.255278021018492
+  "settled": 17,
+  "won": 12,
+  "expected": 8.4533234281539
  },
  "picks": [
   {
@@ -388,6 +388,24 @@
    "readAt": "2026-12-12T13:24:28-05:00",
    "savedAt": "2026-12-12T13:25:05-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "IkRiTCu9",
+   "home": "Luis Ángel Firpo",
+   "away": "Inter Santa Tecla",
+   "competition": "EL SALVADOR: Primera División - Apertura - Playoffs",
+   "kickoff": "2026-12-12T19:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Wplay",
+   "odds": 1.9,
+   "prob": 0.5970149253731343,
+   "minOdds": 1.8281036834924969,
+   "ev": 0.13432835820895517,
+   "readAt": "2026-12-12T12:37:31-05:00",
+   "savedAt": "2026-12-12T13:30:59-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
