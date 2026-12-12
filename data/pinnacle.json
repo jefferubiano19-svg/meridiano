@@ -155,15 +155,27 @@
    "lastUpdate": "2026-12-11T19:26:58Z",
    "event": "47bfe91f9fbf172b58a05ba2416f2f32",
    "sportKey": "soccer_spain_la_liga"
+  },
+  "OWZiOMkd": {
+   "kickoff": "2026-12-12T09:00:00-05:00",
+   "readAt": "2026-12-12T12:29:25Z",
+   "odds": [
+    1.83,
+    3.7,
+    4.61
+   ],
+   "lastUpdate": "2026-12-12T12:29:20Z",
+   "event": "819adcdde5c66327b76b40e85548e737",
+   "sportKey": "soccer_italy_serie_b"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 18,
-   "mean": 0.06289779468626795,
-   "low": 0.026707319432792698,
-   "high": 0.0990882699397432
+   "n": 19,
+   "mean": 0.06255861326409794,
+   "low": 0.028319396294971252,
+   "high": 0.09679783023322462
   },
   "k": {
    "n": 8,
@@ -178,15 +190,15 @@
   "active": 75
  },
  "last": {
-  "at": "2026-12-12T11:30:12.266Z",
-  "targets": 0,
-  "found": 0,
+  "at": "2026-12-12T12:29:25.158Z",
+  "targets": 1,
+  "found": 1,
   "notFound": [],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 480,
-  "at": "2026-12-11T19:27:09.438Z"
+  "remaining": 479,
+  "at": "2026-12-12T12:29:25.158Z"
  }
 }
