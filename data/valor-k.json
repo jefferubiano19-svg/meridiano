@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-12T20:25:24-05:00",
+ "updatedAt": "2026-12-13T02:17:16-05:00",
  "results": {
-  "settled": 17,
+  "settled": 20,
   "roi": {
-   "n": 17,
-   "mean": 0.6770588235294116,
-   "low": 0.014685588546184514,
-   "high": 1.3394320585126387
+   "n": 20,
+   "mean": 0.6179999999999999,
+   "low": 0.03231425951238465,
+   "high": 1.2036857404876151
   },
   "closed": 23,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 23 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 17,
-  "won": 12,
-  "expected": 8.4533234281539
+  "settled": 20,
+  "won": 14,
+  "expected": 9.873297241772546
  },
  "picks": [
   {
@@ -442,6 +442,42 @@
    "readAt": "2026-12-12T18:24:37-05:00",
    "savedAt": "2026-12-12T18:26:20-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "6HSO4Et4",
+   "home": "Groningen",
+   "away": "Feyenoord",
+   "competition": "NETHERLANDS: Eredivisie",
+   "kickoff": "2026-12-13T08:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 4.2,
+   "prob": 0.2881844380403458,
+   "minOdds": 4.198427102238354,
+   "ev": 0.2103746397694526,
+   "readAt": "2026-12-13T00:20:22-05:00",
+   "savedAt": "2026-12-13T02:17:14-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "EakqpnIi",
+   "home": "Boluspor",
+   "away": "Istanbulspor",
+   "competition": "TURKEY: 1. Lig",
+   "kickoff": "2026-12-13T05:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 2.2,
+   "prob": 0.5181347150259067,
+   "minOdds": 2.1361372440509134,
+   "ev": 0.13989637305699487,
+   "readAt": "2026-12-13T01:59:19-05:00",
+   "savedAt": "2026-12-13T02:17:14-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
