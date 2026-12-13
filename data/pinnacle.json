@@ -218,42 +218,54 @@
   },
   "nVnyaqAr": {
    "kickoff": "2026-12-13T08:30:00-05:00",
-   "readAt": "2026-12-13T11:28:06Z",
+   "readAt": "2026-12-13T12:28:13Z",
    "odds": [
-    3.22,
-    3.68,
-    2.23
+    3.18,
+    3.67,
+    2.25
    ],
-   "lastUpdate": "2026-12-13T11:27:59Z",
+   "lastUpdate": "2026-12-13T12:28:12Z",
    "event": "e3e887e9ac188830d5c0bdd0748355e7",
    "sportKey": "soccer_netherlands_eredivisie"
   },
   "6HSO4Et4": {
    "kickoff": "2026-12-13T08:30:00-05:00",
-   "readAt": "2026-12-13T11:28:06Z",
+   "readAt": "2026-12-13T12:28:13Z",
    "odds": [
-    3.43,
-    4.04,
-    2.03
+    3.47,
+    4.03,
+    2.02
    ],
-   "lastUpdate": "2026-12-13T11:27:59Z",
+   "lastUpdate": "2026-12-13T12:28:12Z",
    "event": "98c234aac7b1dda0450f78a892f1e986",
    "sportKey": "soccer_netherlands_eredivisie"
+  },
+  "jHSjtJWH": {
+   "kickoff": "2026-12-13T09:00:00-05:00",
+   "readAt": "2026-12-13T12:28:13Z",
+   "odds": [
+    4.1,
+    3.18,
+    2.14
+   ],
+   "lastUpdate": "2026-12-13T12:28:10Z",
+   "event": "34d1c7380c6c304f12e434c3c87e430f",
+   "sportKey": "soccer_epl"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 25,
-   "mean": 0.07356718034451278,
-   "low": 0.0362983047331529,
-   "high": 0.11083605595587265
+   "n": 26,
+   "mean": 0.0732639352992768,
+   "low": 0.03748218172096044,
+   "high": 0.10904568887759317
   },
   "k": {
    "n": 11,
-   "mean": 0.14391846651750448,
-   "low": 0.07823018373186971,
-   "high": 0.20960674930313924
+   "mean": 0.1426827174306046,
+   "low": 0.07722421892262984,
+   "high": 0.20814121593857934
   }
  },
  "check": {
@@ -262,15 +274,15 @@
   "active": 69
  },
  "last": {
-  "at": "2026-12-13T11:28:06.549Z",
-  "targets": 2,
-  "found": 2,
+  "at": "2026-12-13T12:28:13.936Z",
+  "targets": 3,
+  "found": 3,
   "notFound": [],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 467,
-  "at": "2026-12-13T11:28:06.549Z"
+  "remaining": 465,
+  "at": "2026-12-13T12:28:13.936Z"
  }
 }
