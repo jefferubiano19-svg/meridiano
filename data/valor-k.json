@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-13T10:26:16-05:00",
+ "updatedAt": "2026-12-13T11:25:17-05:00",
  "results": {
   "settled": 20,
   "roi": {
@@ -478,6 +478,24 @@
    "readAt": "2026-12-13T01:59:19-05:00",
    "savedAt": "2026-12-13T02:17:14-05:00",
    "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "4UkXbOho",
+   "home": "Ajax",
+   "away": "Cambuur",
+   "competition": "NETHERLANDS: Eredivisie",
+   "kickoff": "2026-12-13T14:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 1.38,
+   "prob": 0.778816199376947,
+   "minOdds": 1.3720880530027786,
+   "ev": 0.0747663551401867,
+   "readAt": "2026-12-13T11:24:10-05:00",
+   "savedAt": "2026-12-13T11:25:16-05:00",
+   "source": "hora",
    "rule": "k"
   }
  ],
