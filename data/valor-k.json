@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-13T20:24:56-05:00",
+ "updatedAt": "2026-12-14T02:17:15-05:00",
  "results": {
   "settled": 23,
   "roi": {
@@ -496,6 +496,24 @@
    "readAt": "2026-12-13T11:24:10-05:00",
    "savedAt": "2026-12-13T11:25:16-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "EX67np96",
+   "home": "Kifisia",
+   "away": "OFI Creta",
+   "competition": "GREECE: Superliga",
+   "kickoff": "2026-12-14T12:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 2.75,
+   "prob": 0.4587155963302752,
+   "minOdds": 2.44668911335578,
+   "ev": 0.26146788990825676,
+   "readAt": "2026-12-14T00:55:00-05:00",
+   "savedAt": "2026-12-14T02:17:12-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
