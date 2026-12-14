@@ -1,13 +1,13 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-13T18:24:50-05:00",
+ "updatedAt": "2026-12-13T19:01:46-05:00",
  "results": {
-  "settled": 22,
+  "settled": 23,
   "roi": {
-   "n": 22,
-   "mean": 0.7618181818181817,
-   "low": 0.1816357140825834,
-   "high": 1.3420006495537802
+   "n": 23,
+   "mean": 0.7452173913043477,
+   "low": 0.18987983113052165,
+   "high": 1.3005549514781738
   },
   "closed": 26,
   "clvHouse": {
@@ -25,9 +25,9 @@
   "verdict": "sin conclusión: 26 con cierre de 3+ casas (hacen falta 30 para una primera lectura y 100 para decidir)"
  },
  "tally": {
-  "settled": 22,
-  "won": 16,
-  "expected": 10.6796163948388
+  "settled": 23,
+  "won": 17,
+  "expected": 11.458432594215747
  },
  "picks": [
   {
