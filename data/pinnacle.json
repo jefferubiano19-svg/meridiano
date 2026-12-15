@@ -305,14 +305,14 @@
   }
  },
  "check": {
-  "at": "2026-12-14T21:25:09.861Z",
+  "at": "2026-12-15T08:27:37.835Z",
   "ok": true,
-  "active": 68
+  "active": 67
  },
  "last": {
-  "at": "2026-12-15T07:27:41.291Z",
-  "targets": 1,
-  "found": 1,
+  "at": "2026-12-15T08:27:37.835Z",
+  "targets": 0,
+  "found": 0,
   "notFound": [],
   "inactive": [],
   "errors": []
