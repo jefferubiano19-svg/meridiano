@@ -6,7 +6,7 @@
  *    130 min–24 h, 15 como máximo) y búsqueda de valor (partidos con 3+ casas colombianas en 130 min–6 h, 25 como máximo).
  *  - Qué se guarda de cada lectura: vigentes.json (todas) y cierres.json (solo las de cierre).
  *  - Qué selecciones nuevas se registran en valor-hora.json (regla v2, fuera de la ventana de cierre).
- *  - Qué avisos «ya no tiene valor» se mandan (una vez por selección).
+ *  - Qué selecciones perdieron el valor (una vez por selección; desde el 15 dic 2026 solo se cuentan, sin correo).
  * ------------------------------------------------------------------------- */
 
 import { isColombian, minOdds, shortHouse, stillValuable, type Selection } from "./mercados";

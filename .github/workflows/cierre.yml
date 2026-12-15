@@ -2,7 +2,7 @@ name: cierre
 
 # Cada hora: cuotas de cierre (10-130 min antes) de los partidos con marca o «Valor del día» → data/cierres.json; cuota vigente
 # de las selecciones (130 min a 24 h) → data/vigentes.json; búsqueda de valor (130 min a 6 h) → data/valor-hora.json, con
-# aviso por correo de selecciones nuevas y de las que ya no tienen valor (data/avisos.json).
+# aviso por correo de selecciones nuevas (el de «ya no tiene valor» se quitó el 15 dic 2026; data/avisos.json solo las cuenta).
 # Ver cierre() en scripts/corte.mjs.
 on:
   schedule:

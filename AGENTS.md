@@ -140,6 +140,9 @@ una mediana de 14,7 h del inicio y solo 73 de 187 (39 %) seguían con valor al c
   con la mínima redondeada (`+ 0,005`): 1,14 contra 1,1401 ya no se avisa; `/valor` igual.
 - `cierre.yml`: `issues: write`, `GITHUB_TOKEN`, timeout 35 min; el paso «¿Hay…?» cuenta también los partidos de la
   búsqueda; guarda `cierres.json`, `vigentes.json`, `valor-hora.json` y `avisos.json`. `lastRun` agrega `scan`, `added`, `lost`.
+- 15 dic 2026, a pedido de Jeffer: el correo «ya no tiene valor» se quitó (`notifyLost` borrado). Las que pierden el
+  valor se siguen marcando en `avisos.json` y contando en `cierres.json` → `lastRun.lost`, sin correo. El correo de
+  selecciones nuevas sigue.
 - `/valor` muestra las selecciones de `valor-hora.json` (`vigentes.ts` → `hourPicks`, `MatchReading.hourPicks`) que
   no salen con la cuota del corte. `review.ts` → `pickRuleV2.bySource` (corte / hora).
 

@@ -663,31 +663,6 @@ async function notifyPicks(picks, origin = `corte ${CUT_MODE}, leídas desde las
   return { sent, picks: sorted.length };
 }
 
-/**
- * Aviso «ya no tiene valor»: selecciones registradas que no han empezado y que en la lectura de cada hora ya no
- * pagan +3 % en ninguna casa colombiana. Una sola vez por selección (data/avisos.json).
- */
-async function notifyLost(lost) {
-  if (lost.length === 0) return { sent: false, picks: 0 };
-  const lines = [...lost]
-    .sort((a, b) => a.kickoff.localeCompare(b.kickoff))
-    .map(
-      (item) =>
-        `| ${whenOf(item.kickoff)} | ${item.home} – ${item.away} | ${pickSide(item)} | ${item.house} ${num2(item.odds)} | ${item.nowHouse} ${num2(item.nowOdds)} | ${num2(item.nowMin)} |`,
-    );
-  const body = [
-    `**Ya no tienen valor** (lectura de las ${String(lost[0].readAt ?? "").slice(11, 16)}): ${lost.length === 1 ? "esta selección ya no se debe apostar" : `estas ${lost.length} selecciones ya no se deben apostar`}.`,
-    "",
-    "| Inicio (Bogotá) | Partido | Selección | Avisada a | Mejor cuota ahora | Mínima ahora |",
-    "|---|---|---|---|---|---|",
-    ...lines,
-    "",
-    "La mejor cuota de las casas colombianas quedó por debajo de la mínima (consenso actual + 3 %). Siguen en la medición con la cuota con que se registraron.",
-  ].join("\n");
-  const sent = await commentValor(body);
-  return { sent, picks: lost.length };
-}
-
 /** Guarda las cuotas leídas en data/combo-odds.json, el archivo del que sale el consenso de la app. */
 /**
  * Las 5 casas colombianas que usa Meridiano. Flashscore a veces muestra otras según el país desde donde se consulta
@@ -1447,21 +1422,16 @@ function cierreJob(mark, withDoubles) {
   };
 }
 
-/** Correos del cierre: selecciones nuevas y «ya no tiene valor». Si uno falla, queda en el log y el cierre sigue. */
-async function notifyHour(fresh, lost, started) {
-  if (fresh.length) {
-    try {
-      await notifyPicks(fresh, `búsqueda de cada hora, leídas a las ${started.slice(11, 16)}`);
-    } catch (error) {
-      console.log(`cierre: el aviso de selecciones nuevas falló: ${error instanceof Error ? error.message : error}`);
-    }
-  }
-  if (lost.length) {
-    try {
-      await notifyLost(lost);
-    } catch (error) {
-      console.log(`cierre: el aviso «ya no tiene valor» falló: ${error instanceof Error ? error.message : error}`);
-    }
+/**
+ * Correo del cierre: selecciones nuevas. Si falla, queda en el log y el cierre sigue. El aviso «ya no tiene valor»
+ * se quitó el 15 dic 2026 a pedido de Jeffer; las que pierden valor solo se cuentan en cierres.json → lastRun.lost.
+ */
+async function notifyHour(fresh, started) {
+  if (!fresh.length) return;
+  try {
+    await notifyPicks(fresh, `búsqueda de cada hora, leídas a las ${started.slice(11, 16)}`);
+  } catch (error) {
+    console.log(`cierre: el aviso de selecciones nuevas falló: ${error instanceof Error ? error.message : error}`);
   }
 }
 
@@ -1523,7 +1493,7 @@ async function cierre() {
   writeJson("vigentes.json", current);
 
   // «Valor del día» con la lectura de esta hora: selecciones nuevas (solo partidos a más de 130 min, para que la
-  // lectura del registro no sea la misma del cierre con que se mide) y avisos de las que perdieron el valor.
+  // lectura del registro no sea la misma del cierre con que se mide) y cuántas perdieron el valor (sin correo).
   let added = 0;
   let lostCount = 0;
   try {
@@ -1532,7 +1502,7 @@ async function cierre() {
       "Selecciones de «Valor del día» (regla v2) que encontró la búsqueda de cada hora (cierre.yml) en partidos que empiezan entre 130 min y 6 h y que el corte no había registrado. Mismas reglas que valor-registro.json; source = hora. Una fila por partido, mercado y resultado; no se edita.";
     hourFile.picks = Array.isArray(hourFile.picks) ? hourFile.picks : [];
     const avisos = readJsonOptional("avisos.json", { lost: {} });
-    avisos.rule = "Selecciones de «Valor del día» ya avisadas por correo como «ya no tiene valor» (una vez cada una). Se borran 3 días después del partido.";
+    avisos.rule = "Selecciones de «Valor del día» que ya perdieron el valor en la lectura de cada hora (una vez cada una; sin correo desde el 15 dic 2026). Se borran 3 días después del partido.";
     avisos.lost = keepRecent(avisos.lost, now - 3 * 24 * 3600 * 1000);
     const { fresh, hourRows, lost, lostMarks } = hourValue({
       read,
@@ -1550,7 +1520,7 @@ async function cierre() {
     lostCount = lost.length;
     writeJson("valor-hora.json", hourFile);
     writeJson("avisos.json", avisos);
-    await notifyHour(fresh, lost, started);
+    await notifyHour(fresh, started);
   } catch (error) {
     console.log(`cierre: la búsqueda de valor falló: ${error instanceof Error ? error.message : error}`);
   }
