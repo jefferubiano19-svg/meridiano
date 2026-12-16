@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-15T17:26:00-05:00",
+ "updatedAt": "2026-12-16T01:35:26-05:00",
  "results": {
   "settled": 24,
   "roi": {
@@ -513,6 +513,42 @@
    "ev": 0.26146788990825676,
    "readAt": "2026-12-14T00:55:00-05:00",
    "savedAt": "2026-12-14T02:17:12-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "bgdWZ4yh",
+   "home": "Aston Villa F",
+   "away": "Sheffield Utd F",
+   "competition": "ENGLAND: Women's League Cup",
+   "kickoff": "2026-12-16T14:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 1.21,
+   "prob": 0.8955223880597015,
+   "minOdds": 1.1827007943512797,
+   "ev": 0.08358208955223878,
+   "readAt": "2026-12-16T00:59:09-05:00",
+   "savedAt": "2026-12-16T01:35:24-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "zymaUkKc",
+   "home": "Liverpool",
+   "away": "Bournemouth",
+   "competition": "ENGLAND: EFL Cup",
+   "kickoff": "2026-12-16T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 5.45,
+   "prob": 0.24271844660194178,
+   "minOdds": 5.188916876574307,
+   "ev": 0.3228155339805827,
+   "readAt": "2026-12-16T01:06:01-05:00",
+   "savedAt": "2026-12-16T01:35:24-05:00",
    "source": "corte",
    "rule": "k"
   }
