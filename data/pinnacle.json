@@ -287,15 +287,27 @@
    "lastUpdate": "2026-12-15T07:27:40Z",
    "event": "51dd148d76f54144195e8163ef45c1ee",
    "sportKey": "soccer_australia_aleague"
+  },
+  "0xw6iXJk": {
+   "kickoff": "2026-12-16T14:00:00-05:00",
+   "readAt": "2026-12-16T17:28:37Z",
+   "odds": [
+    1.98,
+    3.79,
+    3.71
+   ],
+   "lastUpdate": "2026-12-16T17:28:33Z",
+   "event": "9048f063907ae1419d234874d8a3c76c",
+   "sportKey": "soccer_poland_ekstraklasa"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 29,
-   "mean": 0.07101229475109312,
-   "low": 0.038769090605206655,
-   "high": 0.10325549889697959
+   "n": 31,
+   "mean": 0.07098371581805167,
+   "low": 0.04084417271094512,
+   "high": 0.10112325892515822
   },
   "k": {
    "n": 12,
@@ -310,15 +322,15 @@
   "active": 69
  },
  "last": {
-  "at": "2026-12-16T16:30:00.876Z",
-  "targets": 0,
-  "found": 0,
+  "at": "2026-12-16T17:28:37.523Z",
+  "targets": 1,
+  "found": 1,
   "notFound": [],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 458,
-  "at": "2026-12-15T07:27:41.291Z"
+  "remaining": 457,
+  "at": "2026-12-16T17:28:37.523Z"
  }
 }
