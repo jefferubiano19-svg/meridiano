@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-17T01:20:29-05:00",
+ "updatedAt": "2026-12-17T01:28:06-05:00",
  "results": {
   "settled": 27,
   "roi": {
@@ -640,6 +640,24 @@
    "readAt": "2026-12-17T00:45:55-05:00",
    "savedAt": "2026-12-17T01:20:27-05:00",
    "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "8x5jwGc2",
+   "home": "Persib",
+   "away": "Johor DT",
+   "competition": "ASIA: ASEAN Club Championship",
+   "kickoff": "2026-12-17T07:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Betplay",
+   "odds": 6,
+   "prob": 0.2191780821917808,
+   "minOdds": 5.910931174089069,
+   "ev": 0.31506849315068486,
+   "readAt": "2026-12-17T01:24:15-05:00",
+   "savedAt": "2026-12-17T01:28:05-05:00",
+   "source": "hora",
    "rule": "k"
   }
  ],
