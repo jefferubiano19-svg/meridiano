@@ -1,14 +1,22 @@
 import type { MatchReading } from "./dto";
 import { pct } from "./texto";
+import { VALUE_MAX_EV } from "./valor";
 
 /* ---------------------------------------------------------------------------
- * «Cuota 1,20+» (pedido de Jeffer, 17 dic 2026): partidos del día que faltan por jugar cuyo favorito (el resultado
- * más probable de la probabilidad publicada) paga 1,20 o más en alguna de las casas que lee Meridiano.
- * No es «Valor del día»: una cuota de 1,20 o más no dice que valga la pena; cada fila dice si la casa paga por
- * encima o por debajo de la cuota justa (1 ÷ probabilidad). La página src/routes/cuota-minima.tsx solo muestra.
+ * «Cuota 1,20+» (pedido de Jeffer, 17 dic 2026): las 6 apuestas del día con el análisis completo de Meridiano.
+ * Candidatos: partidos por jugar cuyo favorito (el resultado más probable de la probabilidad publicada) paga 1,20 o
+ * más, con consenso de 3 o más casas, sin aviso «revisar» (modelo y mercado separados más de 10 puntos) y con
+ * confianza media o alta, y que no pague más de +15 % sobre lo justo (como «Valor del día»: más que eso casi siempre es una
+ * cuota vieja o mal leída). Las 6: primero las que pagan por encima de lo justo, de mayor a menor probabilidad; si
+ * faltan, las que menos pierden contra lo justo, marcadas «sin valor». No es «Valor del día» ni está medida todavía.
+ * La página src/routes/cuota-minima.tsx solo muestra.
  * ------------------------------------------------------------------------- */
 
 export const CUOTA_MINIMA = 1.2;
+/** Cuántas apuestas da la página. */
+export const PICKS = 6;
+/** Casas mínimas para que la mejor cuota y el consenso sean confiables. */
+export const MIN_HOUSES = 3;
 
 type Side = "home" | "draw" | "away";
 
@@ -29,6 +37,9 @@ export interface CuotaRow {
   fair: number;
   /** Lo que paga por encima (+) o por debajo (−) de lo que vale: probabilidad × cuota − 1. */
   edge: number;
+  level: string;
+  confidence: string;
+  houses: number;
 }
 
 /** Filas de la página: favoritos con cuota de CUOTA_MINIMA o más, de mayor a menor probabilidad. */
@@ -42,6 +53,7 @@ export function cuotaRows(matches: readonly MatchReading[], now: number, min = C
 function rowOf(match: MatchReading, now: number): CuotaRow | null {
   const { published, bestOdds } = match;
   if (match.status !== "por-jugar" || !(Date.parse(match.kickoff) > now) || !published || !bestOdds) return null;
+  if (match.revisar || match.confidence === "baja" || bestOdds.houses < MIN_HOUSES) return null;
   const sides: [Side, string][] = [
     ["home", match.home],
     ["draw", "Empate"],
@@ -50,6 +62,7 @@ function rowOf(match: MatchReading, now: number): CuotaRow | null {
   const [pickKey, pick] = sides.reduce((a, b) => (published[b[0]] > published[a[0]] ? b : a));
   const probability = published[pickKey];
   const { odds, house } = bestOdds[pickKey];
+  if (probability * odds - 1 > VALUE_MAX_EV) return null;
   return {
     id: match.id,
     href: match.href,
@@ -64,14 +77,29 @@ function rowOf(match: MatchReading, now: number): CuotaRow | null {
     house,
     fair: 1 / probability,
     edge: probability * odds - 1,
+    level: match.level,
+    confidence: match.confidence,
+    houses: bestOdds.houses,
   };
+}
+
+/** Con valor: paga al menos 1 % (redondeado) por encima de la cuota justa. */
+export function hasValue(row: CuotaRow): boolean {
+  return row.edge >= 0.005;
+}
+
+/** Las PICKS del día: con valor primero (mayor probabilidad antes); si faltan, sin valor (las que menos pierden). */
+export function bestPicks(rows: readonly CuotaRow[], count = PICKS): CuotaRow[] {
+  const withValue = rows.filter(hasValue).sort((a, b) => b.probability - a.probability);
+  const without = rows.filter((row) => !hasValue(row)).sort((a, b) => b.edge - a.edge || b.probability - a.probability);
+  return [...withValue, ...without].slice(0, count);
 }
 
 const decimal = (value: number) => value.toFixed(2).replace(".", ",");
 
 /** Textos de una fila. */
 export function rowText(row: CuotaRow): { probability: string; odds: string; fair: string; edge: string; above: boolean } {
-  const above = row.edge > 0;
+  const above = hasValue(row);
   const size = Math.round(Math.abs(row.edge) * 100);
   return {
     probability: pct(row.probability),
@@ -80,4 +108,11 @@ export function rowText(row: CuotaRow): { probability: string; odds: string; fai
     edge: size === 0 ? "Paga lo mismo que vale" : `Paga ${size} % por ${above ? "encima" : "debajo"} de lo que vale`,
     above,
   };
+}
+
+/** Fecha de Bogotá (AAAA-MM-DD) del día pedido: hoy o mañana. */
+export function dayFor(which: "hoy" | "manana", now: number): string {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(now));
+  if (which === "hoy") return today;
+  return new Date(Date.parse(`${today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
 }

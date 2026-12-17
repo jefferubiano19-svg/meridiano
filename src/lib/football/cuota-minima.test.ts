@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { MatchReading } from "./dto";
-import { CUOTA_MINIMA, cuotaRows, rowText } from "./cuota-minima";
+import { bestPicks, CUOTA_MINIMA, cuotaRows, dayFor, PICKS, rowText } from "./cuota-minima";
 
 /* «Cuota 1,20+» como la ve el usuario: qué partidos entran, en qué orden y qué dice cada fila. */
 
@@ -84,6 +84,58 @@ describe("cuotaRows", () => {
   });
 });
 
+describe("análisis completo", () => {
+  it("deja fuera los partidos con aviso «revisar», confianza baja o menos de 3 casas", () => {
+    const base = (id: string, over: Partial<MatchReading> = {}) => match(id, [0.7, 0.2, 0.1], [1.5, 5, 9], over);
+    const three = { home: { house: "Betano", odds: 1.5 }, draw: { house: "Wplay", odds: 5 }, away: { house: "Rushbet", odds: 9 }, margin: 0.05, readAt: null };
+    const rows = cuotaRows(
+      [
+        base("revisar", { revisar: true }),
+        base("baja", { confidence: "baja" }),
+        base("dos-casas", { bestOdds: { ...three, houses: 2 } }),
+        base("tres-casas", { bestOdds: { ...three, houses: 3 } }),
+      ],
+      NOW,
+    );
+    assert.deepEqual(rows.map((r) => r.id), ["tres-casas"]);
+  });
+
+  it("da 6: primero las que pagan por encima de lo justo, de mayor probabilidad; luego las que menos pierden", () => {
+    const rows = cuotaRows(
+      [
+        match("v60", [0.6, 0.25, 0.15], [1.75, 4, 7]),
+        match("v80", [0.8, 0.12, 0.08], [1.3, 6, 11]),
+        match("v70", [0.7, 0.2, 0.1], [1.5, 5, 9]),
+        match("s-pierde-2", [0.75, 0.15, 0.1], [1.3, 5, 9]),
+        match("s-pierde-10", [0.75, 0.15, 0.1], [1.2, 5, 9]),
+        match("s-pierde-5", [0.76, 0.14, 0.1], [1.25, 5, 9]),
+        match("s-pierde-20", [0.66, 0.2, 0.14], [1.2, 5, 9]),
+      ],
+      NOW,
+    );
+    assert.equal(PICKS, 6);
+    assert.deepEqual(
+      bestPicks(rows).map((r) => r.id),
+      ["v80", "v70", "v60", "s-pierde-2", "s-pierde-5", "s-pierde-10"],
+    );
+  });
+
+  it("deja fuera la cuota que paga más de 15 % sobre lo justo (casi siempre vieja o mal leída)", () => {
+    const rows = cuotaRows([match("raro", [0.65, 0.2, 0.15], [1.87, 4, 7]), match("ok", [0.65, 0.2, 0.15], [1.63, 4, 7])], NOW);
+    assert.deepEqual(rows.map((r) => r.id), ["ok"]);
+  });
+
+  it("una que paga casi lo mismo que vale (redondea a 0 %) va después de las que tienen valor", () => {
+    const rows = cuotaRows([match("cero", [0.829, 0.1, 0.071], [1.21, 6, 11]), match("valor", [0.7, 0.2, 0.1], [1.5, 5, 9])], NOW);
+    assert.deepEqual(bestPicks(rows).map((r) => r.id), ["valor", "cero"]);
+  });
+
+  it("si hay menos candidatos que 6, da los que hay", () => {
+    const rows = cuotaRows([match("a", [0.8, 0.12, 0.08], [1.3, 6, 11])], NOW);
+    assert.deepEqual(bestPicks(rows).map((r) => r.id), ["a"]);
+  });
+});
+
 describe("rowText", () => {
   it("dice probabilidad, cuota justa y si la casa paga por encima de lo que vale", () => {
     const [row] = cuotaRows([match("a", [0.8, 0.12, 0.08], [1.3, 6, 11])], NOW);
@@ -103,6 +155,15 @@ describe("rowText", () => {
 
   it("si la diferencia redondea a 0 %, dice que paga lo mismo que vale", () => {
     const [row] = cuotaRows([match("a", [0.829, 0.1, 0.071], [1.21, 6, 11])], NOW);
-    assert.equal(rowText(row).edge, "Paga lo mismo que vale");
+    assert.deepEqual([rowText(row).edge, rowText(row).above], ["Paga lo mismo que vale", false]);
+  });
+});
+
+describe("dayFor", () => {
+  it("hoy y mañana en hora de Bogotá (a las 9 p. m. de Bogotá ya es otro día en UTC)", () => {
+    const night = Date.parse("2026-12-18T02:00:00Z");
+    assert.equal(dayFor("hoy", night), "2026-12-17");
+    assert.equal(dayFor("manana", night), "2026-12-18");
+    assert.equal(dayFor("manana", Date.parse("2026-12-31T15:00:00Z")), "2027-01-01");
   });
 });
