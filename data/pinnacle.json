@@ -302,73 +302,73 @@
   },
   "ziu7dUQj": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    1.45,
-    4.93,
-    6.67
+    1.48,
+    4.8,
+    6.31
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "227b2860f45200bd1ffd98bf92f1b785",
    "sportKey": "soccer_uefa_europa_conference_league"
   },
   "Y598Z9N8": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    1.59,
-    4.68,
-    5.08
+    1.57,
+    4.71,
+    5.22
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "e5a9bc88e18d49fd74c1336bb8f9ba01",
    "sportKey": "soccer_uefa_europa_conference_league"
   },
   "KCxwEBEE": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    2.92,
-    3.76,
-    2.34
+    2.8,
+    3.79,
+    2.41
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "41479351149319309a91b42fafd352b6",
    "sportKey": "soccer_uefa_europa_conference_league"
   },
   "nFbJlRAM": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    4.29,
-    3.76,
-    1.85
+    4.47,
+    3.85,
+    1.8
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "51e2451bc77c91fa96dad326642e22a9",
    "sportKey": "soccer_uefa_europa_conference_league"
   },
   "jwxWcaOG": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    2.09,
-    3.71,
-    3.48
+    1.9,
+    3.79,
+    4.04
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "1357e9782cf16f6d9cc532bd9ce260bf",
    "sportKey": "soccer_uefa_europa_conference_league"
   },
   "6VuqmrAb": {
    "kickoff": "2026-12-17T15:00:00-05:00",
-   "readAt": "2026-12-17T18:26:25Z",
+   "readAt": "2026-12-17T19:10:29Z",
    "odds": [
-    1.51,
-    4.79,
-    5.91
+    1.54,
+    4.55,
+    5.87
    ],
-   "lastUpdate": "2026-12-17T18:26:09Z",
+   "lastUpdate": "2026-12-17T19:10:15Z",
    "event": "9ad4edc5fa3c819130b3664c02160aff",
    "sportKey": "soccer_uefa_europa_conference_league"
   }
@@ -377,15 +377,15 @@
  "summary": {
   "v2": {
    "n": 37,
-   "mean": 0.07377436688619281,
-   "low": 0.04715917504358455,
-   "high": 0.10038955872880106
+   "mean": 0.07512884429923038,
+   "low": 0.04941751277091502,
+   "high": 0.10084017582754573
   },
   "k": {
    "n": 16,
-   "mean": 0.13693019468610323,
-   "low": 0.09005165900343512,
-   "high": 0.18380873036877135
+   "mean": 0.13283718375595432,
+   "low": 0.0856031161216592,
+   "high": 0.18007125139024943
   }
  },
  "check": {
@@ -394,7 +394,7 @@
   "active": 67
  },
  "last": {
-  "at": "2026-12-17T18:26:25.553Z",
+  "at": "2026-12-17T19:10:29.450Z",
   "targets": 7,
   "found": 6,
   "notFound": [
@@ -404,7 +404,7 @@
   "errors": []
  },
  "usage": {
-  "remaining": 454,
-  "at": "2026-12-17T18:26:25.553Z"
+  "remaining": 453,
+  "at": "2026-12-17T19:10:29.450Z"
  }
 }
