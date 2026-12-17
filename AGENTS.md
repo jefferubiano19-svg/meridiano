@@ -306,3 +306,6 @@ npm run calidad        # compuerta ub-mode del núcleo
   antes de lanzar un workflow a mano, leer sus `inputs` y pasarlos explícitos; no subir ramas que no compilan
   (Vercel construye cada rama y avisa por correo); después de la primera corrida real, leer el log del paso de
   guardar, no solo el color del run.
+- **Cuota 1,20+** (17 dic 2026, pedido de Jeffer): página `/cuota-minima` (menú «Cuota 1,20+»). Partidos de hoy por jugar cuyo favorito
+  (el resultado más probable de la publicada) paga 1,20 o más en `bestOdds`; de mayor a menor probabilidad, con cuota justa y si la
+  casa paga por encima o por debajo. No es «Valor del día» ni se mide. Lógica en `src/lib/football/cuota-minima.ts`.

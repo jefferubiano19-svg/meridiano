@@ -15,6 +15,7 @@ import { Route as BuscarRouteImport } from './routes/buscar'
 import { Route as CargarRouteImport } from './routes/cargar'
 import { Route as CombinadaRouteImport } from './routes/combinada'
 import { Route as ConsultaRouteImport } from './routes/consulta'
+import { Route as CuotaMinimaRouteImport } from './routes/cuota-minima'
 import { Route as LigasRouteImport } from './routes/ligas'
 import { Route as MananaRouteImport } from './routes/manana'
 import { Route as MisApuestasRouteImport } from './routes/mis-apuestas'
@@ -55,6 +56,11 @@ const CombinadaRoute = CombinadaRouteImport.update({
 const ConsultaRoute = ConsultaRouteImport.update({
   id: '/consulta',
   path: '/consulta',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CuotaMinimaRoute = CuotaMinimaRouteImport.update({
+  id: '/cuota-minima',
+  path: '/cuota-minima',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LigasRoute = LigasRouteImport.update({
@@ -120,6 +126,7 @@ export interface FileRoutesByFullPath {
   '/cargar': typeof CargarRoute
   '/combinada': typeof CombinadaRoute
   '/consulta': typeof ConsultaRoute
+  '/cuota-minima': typeof CuotaMinimaRoute
   '/ligas': typeof LigasRouteWithChildren
   '/manana': typeof MananaRoute
   '/mis-apuestas': typeof MisApuestasRoute
@@ -139,6 +146,7 @@ export interface FileRoutesByTo {
   '/cargar': typeof CargarRoute
   '/combinada': typeof CombinadaRoute
   '/consulta': typeof ConsultaRoute
+  '/cuota-minima': typeof CuotaMinimaRoute
   '/ligas': typeof LigasRouteWithChildren
   '/manana': typeof MananaRoute
   '/mis-apuestas': typeof MisApuestasRoute
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/cargar': typeof CargarRoute
   '/combinada': typeof CombinadaRoute
   '/consulta': typeof ConsultaRoute
+  '/cuota-minima': typeof CuotaMinimaRoute
   '/ligas': typeof LigasRouteWithChildren
   '/manana': typeof MananaRoute
   '/mis-apuestas': typeof MisApuestasRoute
@@ -180,6 +189,7 @@ export interface FileRouteTypes {
     | '/cargar'
     | '/combinada'
     | '/consulta'
+    | '/cuota-minima'
     | '/ligas'
     | '/manana'
     | '/mis-apuestas'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/cargar'
     | '/combinada'
     | '/consulta'
+    | '/cuota-minima'
     | '/ligas'
     | '/manana'
     | '/mis-apuestas'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/cargar'
     | '/combinada'
     | '/consulta'
+    | '/cuota-minima'
     | '/ligas'
     | '/manana'
     | '/mis-apuestas'
@@ -238,6 +250,7 @@ export interface RootRouteChildren {
   CargarRoute: typeof CargarRoute
   CombinadaRoute: typeof CombinadaRoute
   ConsultaRoute: typeof ConsultaRoute
+  CuotaMinimaRoute: typeof CuotaMinimaRoute
   LigasRoute: typeof LigasRouteWithChildren
   MananaRoute: typeof MananaRoute
   MisApuestasRoute: typeof MisApuestasRoute
@@ -292,6 +305,13 @@ declare module '@tanstack/react-router' {
       path: '/consulta'
       fullPath: '/consulta'
       preLoaderRoute: typeof ConsultaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cuota-minima': {
+      id: '/cuota-minima'
+      path: '/cuota-minima'
+      fullPath: '/cuota-minima'
+      preLoaderRoute: typeof CuotaMinimaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ligas': {
@@ -391,6 +411,7 @@ const rootRouteChildren: RootRouteChildren = {
   CargarRoute: CargarRoute,
   CombinadaRoute: CombinadaRoute,
   ConsultaRoute: ConsultaRoute,
+  CuotaMinimaRoute: CuotaMinimaRoute,
   LigasRoute: LigasRouteWithChildren,
   MananaRoute: MananaRoute,
   MisApuestasRoute: MisApuestasRoute,
