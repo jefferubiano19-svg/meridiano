@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-17T08:32:36-05:00",
+ "updatedAt": "2026-12-17T09:29:44-05:00",
  "results": {
   "settled": 27,
   "roi": {
@@ -675,6 +675,42 @@
    "ev": 0.16852146263910983,
    "readAt": "2026-12-17T03:24:34-05:00",
    "savedAt": "2026-12-17T03:28:43-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "MLnaq09N",
+   "home": "Estrella Roja",
+   "away": "Trabzonspor",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-17T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 2.3,
+   "prob": 0.48602673147023095,
+   "minOdds": 2.2934373693743897,
+   "ev": 0.11786148238153116,
+   "readAt": "2026-12-17T09:25:06-05:00",
+   "savedAt": "2026-12-17T09:29:42-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "KCxwEBEE",
+   "home": "Pafos",
+   "away": "Hearts",
+   "competition": "EUROPE: Conference League - Fase de liga",
+   "kickoff": "2026-12-17T15:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 2.7,
+   "prob": 0.4301075268817204,
+   "minOdds": 2.630834512022631,
+   "ev": 0.16129032258064502,
+   "readAt": "2026-12-17T09:25:06-05:00",
+   "savedAt": "2026-12-17T09:29:42-05:00",
    "source": "hora",
    "rule": "k"
   }
