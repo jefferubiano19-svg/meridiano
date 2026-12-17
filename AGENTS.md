@@ -309,4 +309,7 @@ npm run calidad        # compuerta ub-mode del núcleo
 - **Cuota 1,20+** (17 dic 2026, pedido de Jeffer): página `/cuota-minima` (menú «Cuota 1,20+»), «Las 6 del día», hoy o mañana.
   Candidatos: favorito de la publicada, mejor cuota ≥ 1,20, 3+ casas, confianza media o alta, sin «revisar», ventaja ≤ +15 %
   (`VALUE_MAX_EV`). Las 6: con valor (ventaja ≥ 0,5 %) por probabilidad; si faltan, sin valor por ventaja. No es «Valor del día»
-  y aún no se mide. Lógica en `src/lib/football/cuota-minima.ts`.
+  Lógica en `src/lib/football/cuota-minima.ts`. Medición (desde el 17 dic 2026): `scripts/seis.mjs`, al final de cada corte
+  después de `listas.mjs`, deja fija la lista de hoy en `data/seis.json` (el primer corte del día con candidatos; no se edita)
+  y liquida las pendientes con la agenda (gana si gana el favorito). Reglas en `src/lib/football/seis.ts`; la página muestra
+  la lista fija de hoy y «¿Cómo les ha ido?».

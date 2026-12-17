@@ -1,5 +1,7 @@
 /** Lo que una página puede mostrar. Sin archivos de datos. */
 
+import type { SeisDay, SeisSummary } from "./seis";
+
 export const MISSING = "NO DISPONIBLE";
 
 export interface Way {
@@ -174,4 +176,11 @@ export interface ModeloBundle {
   pinnacle: { v2: string; k: string } | null;
   /** Resumen final de la etapa 1 (hasta el 7 dic 2026, archivada). */
   stageOne: { v2: string; k: string } | null;
+}
+
+/** «Las 6 del día» (Cuota 1,20+): la lista fija de hoy, si ya hay, y cómo les ha ido (data/seis.json). */
+export interface SeisBoard {
+  day: string;
+  today: SeisDay | null;
+  summary: SeisSummary;
 }

@@ -1,5 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
-import type { ComboBoard, ConsultaBoard, DayBoard, LeagueCard, LeaguePage, MatchReading, ModeloBundle, SearchBoard } from "./dto";
+import type { ComboBoard, ConsultaBoard, DayBoard, LeagueCard, LeaguePage, MatchReading, ModeloBundle, SearchBoard, SeisBoard } from "./dto";
 
 export const loadDay = createServerFn({ method: "GET" })
   .validator((input: { day?: string } | undefined) => ({ day: String(input?.day ?? "") }))
@@ -68,3 +68,8 @@ export const loadNames = createServerFn({ method: "GET" })
     const { fixtureNames } = await import("./page-data");
     return fixtureNames(input.ids);
   });
+
+export const loadSeis = createServerFn({ method: "GET" }).handler(async (): Promise<SeisBoard> => {
+  const { seisBoard } = await import("./page-data");
+  return seisBoard();
+});

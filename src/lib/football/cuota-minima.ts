@@ -1,4 +1,5 @@
 import type { MatchReading } from "./dto";
+import type { SeisSummary } from "./seis";
 import { pct } from "./texto";
 import { VALUE_MAX_EV } from "./valor";
 
@@ -115,4 +116,19 @@ export function dayFor(which: "hoy" | "manana", now: number): string {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date(now));
   if (which === "hoy") return today;
   return new Date(Date.parse(`${today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+}
+
+const signed = (value: number) => `${value >= 0 ? "+" : "−"}${Math.abs(value * 100).toFixed(1).replace(".", ",")} %`;
+
+/** Cómo les ha ido a «Las 6 del día»: una línea para la página. */
+export function summaryText(summary: SeisSummary): string {
+  if (summary.settled === 0) {
+    return summary.picks === 0
+      ? "Todavía no hay listas guardadas: la primera queda fija con el próximo corte que tenga partidos."
+      : `${summary.picks} guardadas, ninguna jugada todavía.`;
+  }
+  const expected = summary.expected.toFixed(1).replace(".", ",");
+  const { mean, low, high } = summary.roi;
+  const range = low != null && high != null ? ` (rango ${signed(low)} a ${signed(high)})` : "";
+  return `${summary.settled} jugadas en ${summary.days} ${summary.days === 1 ? "día" : "días"}: ${summary.won} ganadas contra ${expected} esperadas. Resultado por apuesta: ${signed(mean ?? 0)}${range}.`;
 }

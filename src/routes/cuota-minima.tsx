@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { kickLabel, levelText } from "@/lib/football/ficha";
-import { bestPicks, CUOTA_MINIMA, cuotaRows, dayFor, hasValue, MIN_HOUSES, PICKS, rowText, type CuotaRow } from "@/lib/football/cuota-minima";
-import type { DayBoard } from "@/lib/football/dto";
+import { bestPicks, CUOTA_MINIMA, cuotaRows, dayFor, hasValue, MIN_HOUSES, PICKS, rowText, summaryText, type CuotaRow } from "@/lib/football/cuota-minima";
+import type { DayBoard, SeisBoard } from "@/lib/football/dto";
+import type { SeisPick } from "@/lib/football/seis";
 import { boardDayLabel } from "@/lib/football/format";
-import { loadDay } from "@/lib/football/pages";
+import { loadDay, loadSeis } from "@/lib/football/pages";
 
 export const Route = createFileRoute("/cuota-minima")({ component: CuotaMinimaPage });
 
@@ -16,6 +17,13 @@ function CuotaMinimaPage() {
   const [which, setWhich] = useState<"hoy" | "manana">("hoy");
   const [board, setBoard] = useState<DayBoard | null>(null);
   const [failed, setFailed] = useState(false);
+  const [seis, setSeis] = useState<SeisBoard | null>(null);
+
+  useEffect(() => {
+    void loadSeis()
+      .then(setSeis)
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -34,7 +42,10 @@ function CuotaMinimaPage() {
   }, [which]);
 
   const rows = useMemo(() => (board ? cuotaRows(board.matches, Date.now()) : []), [board]);
-  const picks = useMemo(() => bestPicks(rows), [rows]);
+  const live = useMemo(() => bestPicks(rows), [rows]);
+  // Hoy, si un corte ya dejó fija la lista, se muestra esa (es la que se mide).
+  const frozen = which === "hoy" && seis?.today && seis.day === board?.day ? seis.today : null;
+  const picks: (CuotaRow | SeisPick)[] = frozen ? frozen.picks : live;
 
   return (
     <div className="space-y-6">
@@ -82,12 +93,22 @@ function CuotaMinimaPage() {
         </p>
       </section>
 
+      <section className="rounded-xl bg-surface p-4 text-sm leading-relaxed shadow-[var(--shadow-border)]">
+        <h2 className="font-display text-lg">¿Cómo les ha ido?</h2>
+        <p className="mt-2 text-muted">{seis ? summaryText(seis.summary) : "Cargando la medición…"}</p>
+        <p className="mt-1 text-xs text-muted">
+          La lista de cada día queda fija con el primer corte que la tiene y no se edita. Gana si el favorito gana; empate o derrota
+          pierden. Con menos de 300 jugadas el resultado es sobre todo suerte.
+        </p>
+      </section>
+
+      {frozen ? <p className="text-sm text-muted">Lista de hoy fija desde las {frozen.savedAt.slice(11, 16)}: es la que se mide.</p> : null}
       <PickList board={board} failed={failed} rows={rows} picks={picks} />
     </div>
   );
 }
 
-function PickList({ board, failed, rows, picks }: { board: DayBoard | null; failed: boolean; rows: CuotaRow[]; picks: CuotaRow[] }) {
+function PickList({ board, failed, rows, picks }: { board: DayBoard | null; failed: boolean; rows: CuotaRow[]; picks: (CuotaRow | SeisPick)[] }) {
   if (!board) return <p className="text-sm text-muted">{failed ? "No se pudieron cargar los partidos." : "Cargando los partidos…"}</p>;
   if (picks.length === 0) {
     return (
@@ -97,7 +118,7 @@ function PickList({ board, failed, rows, picks }: { board: DayBoard | null; fail
       </p>
     );
   }
-  const others = rows.length - picks.length;
+  const others = Math.max(0, rows.length - picks.length);
   return (
     <section className="space-y-3">
       <h2 className="font-display text-2xl tracking-tight">
@@ -121,8 +142,9 @@ function PickList({ board, failed, rows, picks }: { board: DayBoard | null; fail
   );
 }
 
-function PickCard({ row, rank }: { row: CuotaRow; rank: number }) {
+function PickCard({ row, rank }: { row: CuotaRow | SeisPick; rank: number }) {
   const text = rowText(row);
+  const result = "result" in row ? row.result : null;
   return (
     <article className="rounded-xl bg-surface p-4 shadow-[var(--shadow-border)]">
       <div className="flex items-center justify-between gap-2">
@@ -162,6 +184,11 @@ function PickCard({ row, rank }: { row: CuotaRow; rank: number }) {
       <p className="mt-1 text-xs text-muted">
         Nivel {levelText(row.level)} · confianza {row.confidence}
       </p>
+      {result ? (
+        <p className="mt-2 text-sm font-medium text-fg">
+          {result === "gano" ? "Ganó" : "Perdió"} · {"score" in row ? row.score : ""}
+        </p>
+      ) : null}
     </article>
   );
 }

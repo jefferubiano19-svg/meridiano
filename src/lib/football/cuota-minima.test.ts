@@ -1,7 +1,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import type { MatchReading } from "./dto";
-import { bestPicks, CUOTA_MINIMA, cuotaRows, dayFor, PICKS, rowText } from "./cuota-minima";
+import { bestPicks, CUOTA_MINIMA, cuotaRows, dayFor, PICKS, rowText, summaryText } from "./cuota-minima";
 
 /* «Cuota 1,20+» como la ve el usuario: qué partidos entran, en qué orden y qué dice cada fila. */
 
@@ -165,5 +165,21 @@ describe("dayFor", () => {
     assert.equal(dayFor("hoy", night), "2026-12-17");
     assert.equal(dayFor("manana", night), "2026-12-18");
     assert.equal(dayFor("manana", Date.parse("2026-12-31T15:00:00Z")), "2027-01-01");
+  });
+});
+
+describe("summaryText", () => {
+  const none = { n: 0, mean: null, low: null, high: null };
+  it("sin listas, dice cuándo queda la primera", () => {
+    assert.match(summaryText({ days: 0, picks: 0, settled: 0, won: 0, expected: 0, roi: none }), /primera queda fija/);
+  });
+  it("con listas pero sin jugar, lo dice", () => {
+    assert.equal(summaryText({ days: 1, picks: 6, settled: 0, won: 0, expected: 0, roi: none }), "6 guardadas, ninguna jugada todavía.");
+  });
+  it("con jugadas: ganadas contra esperadas y resultado con rango", () => {
+    assert.equal(
+      summaryText({ days: 2, picks: 12, settled: 10, won: 7, expected: 6.84, roi: { n: 10, mean: 0.052, low: -0.2, high: 0.3 } }),
+      "10 jugadas en 2 días: 7 ganadas contra 6,8 esperadas. Resultado por apuesta: +5,2 % (rango −20,0 % a +30,0 %).",
+    );
   });
 });

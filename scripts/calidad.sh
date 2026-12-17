@@ -30,6 +30,7 @@ CORE=(
   src/lib/football/combo-page.ts
   src/lib/football/rival-page.ts
   src/lib/football/cuota-minima.ts
+  src/lib/football/seis.ts
   src/lib/football/agenda-page.ts
   src/lib/football/modelo-page.ts
   src/lib/football/buscar-page.ts

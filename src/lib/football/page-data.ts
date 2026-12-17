@@ -6,7 +6,7 @@ import { doublePicks, valuePicks } from "./valor";
 import { currentOdds, doubleOffers, hourPicks } from "./vigentes";
 import { listHistory, savedList } from "./listas";
 import { agendaToday, agendaTomorrow, bogotaDay, shiftDay } from "./clock";
-import { MISSING, type ComboBoard, type ComboMatch, type ConsultaBoard, type DayBoard, type LeagueCard, type LeaguePage, type MatchReading, type ModeloBundle, type SearchBoard, type Way } from "./dto";
+import { MISSING, type ComboBoard, type ComboMatch, type ConsultaBoard, type DayBoard, type LeagueCard, type LeaguePage, type MatchReading, type ModeloBundle, type SearchBoard, type SeisBoard, type Way } from "./dto";
 import { DIXON_FETCHED_AT, DIXON_REPORT, DIXON_RULE } from "./dixon";
 import { getFixture, FIXTURES } from "./fixtures";
 import { findPartidos, type PartidoHit } from "./lookup";
@@ -28,6 +28,8 @@ import ratingsFile from "../../../data/ratings.json";
 import ruleKFile from "../../../data/valor-k.json";
 import pinnacleFile from "../../../data/pinnacle.json";
 import stageOneFile from "../../../data/archivo/etapa1/resumen.json";
+import seisJson from "../../../data/seis.json";
+import { seisSummary, type SeisFile } from "./seis";
 import { stageOneText } from "./etapas";
 import type { Review } from "./review";
 import { pinnacleText, ruleKSummary } from "./regla-k-page";
@@ -656,4 +658,11 @@ export function modeloBundle(): ModeloBundle {
     pinnacle: pinnacleText(pinnacleFile),
     stageOne: stageOneText(stageOneFile),
   };
+}
+
+/** «Las 6 del día»: la lista fija de hoy (si ya la guardó un corte) y cómo les ha ido. */
+export function seisBoard(): SeisBoard {
+  const file = seisJson as unknown as SeisFile;
+  const day = agendaToday();
+  return { day, today: file.byDay?.[day] ?? null, summary: seisSummary({ ...file, byDay: file.byDay ?? {} }) };
 }

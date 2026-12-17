@@ -1281,6 +1281,15 @@ async function main() {
     if (run.status !== 0) console.error("listas:", (run.stderr || run.error?.message || "").slice(0, 400));
     else console.log((run.stdout || "").trim());
   }
+  // «Las 6 del día» (Cuota 1,20+): fija la lista de hoy y liquida las pendientes (proceso aparte: lee data/ nuevo).
+  if (today.length > 0) {
+    const seis = spawnSync(process.execPath, ["--experimental-strip-types", "--import", "./scripts/register-ts.mjs", "scripts/seis.mjs", mode], {
+      encoding: "utf8",
+      timeout: 5 * 60 * 1000,
+    });
+    if (seis.status !== 0) console.error("seis:", (seis.stderr || seis.error?.message || "").slice(0, 400));
+    else console.log((seis.stdout || "").trim());
+  }
   // Queda marcado como hecho solo si se leyó la agenda del día.
   if (today.length > 0) writeJson("cut-done.json", { ...readJsonOptional("cut-done.json", {}), [mode]: todayName });
   console.log(JSON.stringify(coverage, null, 2));
