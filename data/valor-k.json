@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-17T17:21:00-05:00",
+ "updatedAt": "2026-12-18T01:46:31-05:00",
  "results": {
   "settled": 35,
   "roi": {
@@ -712,6 +712,42 @@
    "readAt": "2026-12-17T09:25:06-05:00",
    "savedAt": "2026-12-17T09:29:42-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "GE6fXYVs",
+   "home": "H. Akko",
+   "away": "MS Kafr Qasim",
+   "competition": "ISRAEL: Leumit League",
+   "kickoff": "2026-12-18T08:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 3.6,
+   "prob": 0.335195530726257,
+   "minOdds": 3.5063663075416254,
+   "ev": 0.2067039106145252,
+   "readAt": "2026-12-18T01:12:00-05:00",
+   "savedAt": "2026-12-18T01:46:29-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "QsmmQZwp",
+   "home": "Kasimpasa",
+   "away": "Fenerbahçe",
+   "competition": "TURKEY: Süper Lig",
+   "kickoff": "2026-12-18T12:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Stake",
+   "odds": 1.68,
+   "prob": 0.6553079947575361,
+   "minOdds": 1.6520515318826459,
+   "ev": 0.10091743119266061,
+   "readAt": "2026-12-18T01:19:51-05:00",
+   "savedAt": "2026-12-18T01:46:29-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
