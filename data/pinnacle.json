@@ -389,17 +389,15 @@
   }
  },
  "check": {
-  "at": "2026-12-17T13:26:23.544Z",
+  "at": "2026-12-18T07:29:16.354Z",
   "ok": true,
-  "active": 67
+  "active": 63
  },
  "last": {
-  "at": "2026-12-17T19:25:51.472Z",
-  "targets": 7,
-  "found": 6,
-  "notFound": [
-   "MLnaq09N"
-  ],
+  "at": "2026-12-18T07:29:16.354Z",
+  "targets": 0,
+  "found": 0,
+  "notFound": [],
   "inactive": [],
   "errors": []
  },
