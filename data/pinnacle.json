@@ -418,9 +418,9 @@
   "active": 63
  },
  "last": {
-  "at": "2026-12-19T09:29:35.432Z",
-  "targets": 1,
-  "found": 1,
+  "at": "2026-12-19T10:30:34.033Z",
+  "targets": 0,
+  "found": 0,
   "notFound": [],
   "inactive": [],
   "errors": []
