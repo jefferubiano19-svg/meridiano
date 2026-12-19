@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-18T20:25:06-05:00",
+ "updatedAt": "2026-12-19T02:16:57-05:00",
  "results": {
   "settled": 37,
   "roi": {
@@ -747,6 +747,42 @@
    "ev": 0.10091743119266061,
    "readAt": "2026-12-18T01:19:51-05:00",
    "savedAt": "2026-12-18T01:46:29-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "fBvHwft3",
+   "home": "RB Leipzig",
+   "away": "Borussia Dortmund",
+   "competition": "GERMANY: Bundesliga",
+   "kickoff": "2026-12-19T12:30:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 2.2,
+   "prob": 0.5326231691078562,
+   "minOdds": 2.072009932404469,
+   "ev": 0.17177097203728375,
+   "readAt": "2026-12-19T00:25:26-05:00",
+   "savedAt": "2026-12-19T02:16:55-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "QV6fee4d",
+   "home": "Olympiacos B",
+   "away": "PAOK B",
+   "competition": "GREECE: Super League 2",
+   "kickoff": "2026-12-19T07:45:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 2.35,
+   "prob": 0.48,
+   "minOdds": 2.3255813953488373,
+   "ev": 0.1279999999999999,
+   "readAt": "2026-12-19T02:06:26-05:00",
+   "savedAt": "2026-12-19T02:16:55-05:00",
    "source": "corte",
    "rule": "k"
   }
