@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-19T18:25:09-05:00",
+ "updatedAt": "2026-12-20T02:17:34-05:00",
  "results": {
   "settled": 39,
   "roi": {
@@ -802,6 +802,42 @@
    "readAt": "2026-12-19T15:24:21-05:00",
    "savedAt": "2026-12-19T15:25:29-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "zTzMbfp9",
+   "home": "Samsunspor",
+   "away": "Gaziantep",
+   "competition": "TURKEY: Süper Lig",
+   "kickoff": "2026-12-20T08:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 2.35,
+   "prob": 0.47892720306513414,
+   "minOdds": 2.3313979455113887,
+   "ev": 0.1254789272030652,
+   "readAt": "2026-12-20T01:17:18-05:00",
+   "savedAt": "2026-12-20T02:17:32-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "xOsoLpaU",
+   "home": "NAPSA Stars",
+   "away": "Zanaco",
+   "competition": "ZAMBIA: Super League",
+   "kickoff": "2026-12-20T08:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Betplay",
+   "odds": 2.85,
+   "prob": 0.4362050163576881,
+   "minOdds": 2.5892983199209376,
+   "ev": 0.2431842966194111,
+   "readAt": "2026-12-20T01:19:40-05:00",
+   "savedAt": "2026-12-20T02:17:32-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
