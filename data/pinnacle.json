@@ -407,21 +407,33 @@
    "lastUpdate": "2026-12-19T16:25:58Z",
    "event": "97932228df42d4a81f22f3863058756c",
    "sportKey": "soccer_germany_bundesliga"
+  },
+  "zTzMbfp9": {
+   "kickoff": "2026-12-20T08:00:00-05:00",
+   "readAt": "2026-12-20T11:29:56Z",
+   "odds": [
+    2.12,
+    3.7,
+    3.47
+   ],
+   "lastUpdate": "2026-12-20T11:29:54Z",
+   "event": "cfdbc40962627b9044756e16a0cc7bb0",
+   "sportKey": "soccer_turkey_super_league"
   }
  },
  "rule": "Cierre de Pinnacle (The Odds API, bookmaker pinnacle, mercado h2h) de los partidos con selección de «Valor del día» o de la regla K, leído entre 10 y 130 min antes del inicio por cierre.yml; queda la última lectura. summary: valor de cada regla contra la probabilidad sin margen (Shin) del cierre de Pinnacle. Solo ligas cubiertas (src/lib/football/pinnacle.ts).",
  "summary": {
   "v2": {
-   "n": 41,
-   "mean": 0.0834133215216668,
-   "low": 0.059048747787563874,
-   "high": 0.10777789525576974
+   "n": 42,
+   "mean": 0.08339454945151924,
+   "low": 0.05961713170002504,
+   "high": 0.10717196720301343
   },
   "k": {
-   "n": 18,
-   "mean": 0.13841441048774056,
-   "low": 0.09627382845828159,
-   "high": 0.18055499251719953
+   "n": 19,
+   "mean": 0.13547812017656838,
+   "low": 0.09520380042160395,
+   "high": 0.1757524399315328
   }
  },
  "check": {
@@ -430,15 +442,15 @@
   "active": 59
  },
  "last": {
-  "at": "2026-12-20T10:29:18.394Z",
-  "targets": 0,
-  "found": 0,
+  "at": "2026-12-20T11:29:56.959Z",
+  "targets": 1,
+  "found": 1,
   "notFound": [],
   "inactive": [],
   "errors": []
  },
  "usage": {
-  "remaining": 440,
-  "at": "2026-12-19T16:26:08.531Z"
+  "remaining": 439,
+  "at": "2026-12-20T11:29:56.959Z"
  }
 }
