@@ -449,17 +449,15 @@
   }
  },
  "check": {
-  "at": "2026-12-21T13:27:43.592Z",
+  "at": "2026-12-21T21:25:08.614Z",
   "ok": true,
-  "active": 60
+  "active": 58
  },
  "last": {
-  "at": "2026-12-21T20:25:10.625Z",
-  "targets": 1,
+  "at": "2026-12-21T21:25:08.614Z",
+  "targets": 0,
   "found": 0,
-  "notFound": [
-   "0MAoGPVI"
-  ],
+  "notFound": [],
   "inactive": [],
   "errors": []
  },
