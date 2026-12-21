@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-20T19:02:03-05:00",
+ "updatedAt": "2026-12-21T02:16:46-05:00",
  "results": {
   "settled": 41,
   "roi": {
@@ -837,6 +837,24 @@
    "ev": 0.2431842966194111,
    "readAt": "2026-12-20T01:19:40-05:00",
    "savedAt": "2026-12-20T02:17:32-05:00",
+   "source": "corte",
+   "rule": "k"
+  },
+  {
+   "matchId": "KrLFrrfB",
+   "home": "Trabzonspor",
+   "away": "Kocaelispor",
+   "competition": "TURKEY: Süper Lig",
+   "kickoff": "2026-12-21T12:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Stake",
+   "odds": 1.65,
+   "prob": 0.6657789613848202,
+   "minOdds": 1.623959346956428,
+   "ev": 0.09853528628495334,
+   "readAt": "2026-12-21T00:49:32-05:00",
+   "savedAt": "2026-12-21T02:16:44-05:00",
    "source": "corte",
    "rule": "k"
   }
