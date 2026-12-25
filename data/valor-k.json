@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-24T17:18:24-05:00",
+ "updatedAt": "2026-12-25T01:02:47-05:00",
  "results": {
   "settled": 44,
   "roi": {
@@ -892,6 +892,24 @@
    "readAt": "2026-12-22T02:24:37-05:00",
    "savedAt": "2026-12-22T02:27:07-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "QLDtHRgA",
+   "home": "Kiryat Yam",
+   "away": "Kiryat Shmona",
+   "competition": "ISRAEL: State Cup",
+   "kickoff": "2026-12-25T07:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 2,
+   "house": "Bwin",
+   "odds": 1.98,
+   "prob": 0.5813953488372093,
+   "minOdds": 1.8818380743982495,
+   "ev": 0.15116279069767447,
+   "readAt": "2026-12-25T00:39:46-05:00",
+   "savedAt": "2026-12-25T01:02:46-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
