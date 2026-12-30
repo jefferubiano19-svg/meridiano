@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-30T15:25:56-05:00",
+ "updatedAt": "2026-12-30T16:24:50-05:00",
  "results": {
   "settled": 44,
   "roi": {
@@ -945,6 +945,24 @@
    "ev": 0.07779886148007598,
    "readAt": "2026-12-30T13:24:12-05:00",
    "savedAt": "2026-12-30T13:25:32-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "xSBBgqXG",
+   "home": "Waterhouse",
+   "away": "Chapelton",
+   "competition": "JAMAICA: Premier League",
+   "kickoff": "2026-12-30T19:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Bwin",
+   "odds": 1.73,
+   "prob": 0.6593406593406593,
+   "minOdds": 1.6411181244364295,
+   "ev": 0.1406593406593406,
+   "readAt": "2026-12-30T16:24:23-05:00",
+   "savedAt": "2026-12-30T16:24:49-05:00",
    "source": "hora",
    "rule": "k"
   }
