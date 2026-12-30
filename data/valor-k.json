@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2026-12-30T12:51:35-05:00",
+ "updatedAt": "2026-12-30T13:25:33-05:00",
  "results": {
   "settled": 44,
   "roi": {
@@ -927,6 +927,24 @@
    "ev": 0.14035087719298245,
    "readAt": "2026-12-30T08:24:10-05:00",
    "savedAt": "2026-12-30T08:25:46-05:00",
+   "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "8KeuKDwq",
+   "home": "ASA (Bra)",
+   "away": "Guarany SE (Bra)",
+   "competition": "WORLD: Amistosos de Clubs",
+   "kickoff": "2026-12-30T16:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Betplay",
+   "odds": 1.42,
+   "prob": 0.7590132827324478,
+   "minOdds": 1.4104108122574603,
+   "ev": 0.07779886148007598,
+   "readAt": "2026-12-30T13:24:12-05:00",
+   "savedAt": "2026-12-30T13:25:32-05:00",
    "source": "hora",
    "rule": "k"
   }
