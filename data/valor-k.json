@@ -1,6 +1,6 @@
 {
  "rule": "Regla K EN PRUEBA desde el 6 dic 2026 (Kaunitz, Zhong y Kreiner 2017): probabilidad = 1 / media de las cuotas de 3+ casas colombianas coherentes; selección si la mejor cuota supera 1 / (probabilidad − 0,05). Partidos a más de 130 min. Una fila por partido y resultado, la primera vez que aparece; no se edita. No es «Valor del día» y no es para apostar hasta que la medición lo decida.",
- "updatedAt": "2027-01-01T20:24:50-05:00",
+ "updatedAt": "2027-01-02T01:59:18-05:00",
  "results": {
   "settled": 47,
   "roi": {
@@ -964,6 +964,24 @@
    "readAt": "2026-12-30T16:24:23-05:00",
    "savedAt": "2026-12-30T16:24:49-05:00",
    "source": "hora",
+   "rule": "k"
+  },
+  {
+   "matchId": "WMSuEdT7",
+   "home": "Namungo",
+   "away": "Singida Black Stars",
+   "competition": "TANZANIA: Ligi Kuu Bara",
+   "kickoff": "2027-01-02T08:00:00-05:00",
+   "market": "1x2",
+   "outcomeIndex": 0,
+   "house": "Betplay",
+   "odds": 4.1,
+   "prob": 0.31007751937984496,
+   "minOdds": 3.8450074515648285,
+   "ev": 0.27131782945736416,
+   "readAt": "2027-01-02T01:31:52-05:00",
+   "savedAt": "2027-01-02T01:59:16-05:00",
+   "source": "corte",
    "rule": "k"
   }
  ],
